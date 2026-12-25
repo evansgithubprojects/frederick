@@ -32,7 +32,12 @@ static func find(tree: SceneTree) -> PlacementSystem:
 
 ## The Visual part of a placeable, without its collision or networking.
 static func make_visual(id: String) -> Node3D:
-	var source: Placeable = load(Game.get_recipe(id).scene).instantiate()
+	return take_visual(Game.get_recipe(id).scene)
+
+
+## The Visual child of any scene, on its own.
+static func take_visual(scene_path: String) -> Node3D:
+	var source: Node = load(scene_path).instantiate()
 	var visual: Node3D = source.get_node("Visual")
 	source.remove_child(visual)
 	source.free()
@@ -129,7 +134,7 @@ func place_ghost() -> void:
 	if _problem != "":
 		Game.say(_problem)
 		return
-	_request_place.rpc_id(1, _ghost_id, _ghost.global_position, _yaw)
+	_request_place.rpc_id(1, Net.local_player().equipped, _ghost_id, _ghost.global_position, _yaw)
 
 
 func pick_up(placeable: Placeable) -> void:
@@ -146,7 +151,7 @@ func clear() -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _request_place(id: String, point: Vector3, yaw: float) -> void:
+func _request_place(index: int, id: String, point: Vector3, yaw: float) -> void:
 	var player := _sender()
 	if player == null or not point.is_finite() or not is_finite(yaw) \
 			or player.global_position.distance_to(point) > REACH + Player.REACH_TOLERANCE:
@@ -158,10 +163,11 @@ func _request_place(id: String, point: Vector3, yaw: float) -> void:
 	if problem != "":
 		Game.tell(player, problem)
 		return
-	if player.take_gear(id).is_empty():
+	var item := player.take_gear(index, id)
+	if item.is_empty():
 		return
 	_next_name += 1
-	_spawner.spawn({"id": id, "name": "%s_%d" % [id, _next_name], "point": point, "yaw": yaw})
+	_spawner.spawn({"id": id, "quality": item.quality, "name": "%s_%d" % [id, _next_name], "point": point, "yaw": yaw})
 	_update_navigation()
 
 
@@ -172,7 +178,7 @@ func _request_pick_up(path: NodePath) -> void:
 	if player == null or placeable == null or placeable.is_queued_for_deletion() \
 			or not placeable.can_pick_up() or not player.can_reach(placeable):
 		return
-	if player.add_item(Game.make_item(Game.get_recipe(placeable.item_id), 0)):
+	if player.add_item(Game.make_item(Game.get_recipe(placeable.item_id), placeable.quality)):
 		placeable.queue_free()
 		_update_navigation()
 	else:
@@ -194,5 +200,6 @@ func _create(data: Dictionary) -> Node:
 	var placeable: Placeable = load(Game.get_recipe(data.id).scene).instantiate()
 	placeable.name = data.name
 	placeable.item_id = data.id
+	placeable.quality = data.quality
 	placeable.transform = Transform3D(Basis(Vector3.UP, data.yaw), data.point)
 	return placeable

@@ -60,6 +60,7 @@ func _equipped_hint(player: Player) -> String:
 		hint += "    [Q] " + use
 	if Game.is_placeable(item):
 		hint += "    Hold [R] Rotate"
+	hint += "    [G] Drop"
 	return hint
 
 
@@ -74,8 +75,9 @@ func _show_station(station: Station) -> void:
 	var recipes := station.recipes()
 	for i in recipes.size():
 		var recipe := recipes[i]
-		var needs: Array = recipe.needs.map(func(id): return Game.INGREDIENTS[id].name)
-		var result: String = recipe.effect if recipe.has("effect") else "%d gold" % recipe.price
+		var needs: Array = Game.needs_with_counts(recipe).map(func(need):
+			return "%d %s" % [need[1], Game.INGREDIENTS[need[0]].name])
+		var result := Game.recipe_result(recipe)
 		lines.append("[%d] %s: %s, %s%s" % [i + 1, recipe.name, " + ".join(needs), result,
 			"" if station.can_make(recipe) else "  (missing)"])
 	lines.append("[Esc] Leave")

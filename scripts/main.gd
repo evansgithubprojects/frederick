@@ -50,6 +50,7 @@ func restart() -> void:
 	get_tree().call_group("watchers", "reset")
 	get_tree().call_group("plants", "reset")
 	PlacementSystem.find(get_tree()).clear()
+	ItemDrops.find(get_tree()).clear()
 
 
 func _on_peer_connected(id: int) -> void:

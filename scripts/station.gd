@@ -67,6 +67,16 @@ func draw_bar(_bar: Control) -> void:
 	pass
 
 
+## Overridden: height of the area draw_bar uses.
+func bar_height() -> float:
+	return 36.0
+
+
+## Overridden: the player clicked on the bar.
+func click_bar(_point: Vector2, _size: Vector2) -> void:
+	pass
+
+
 ## Subclasses call this when the work is done. Quality goes from 0 to 3.
 func _finish_work(quality: int) -> void:
 	_complete.rpc_id(1, quality)
@@ -132,7 +142,7 @@ func _complete(quality: int) -> void:
 	var item := Game.make_item(Game.get_recipe(_sessions[peer_id]), clampi(quality, 0, 3))
 	_sessions.erase(peer_id)
 	player.add_item(item)
-	Game.tell(player, "Made %s." % Game.item_name(item))
+	Game.tell(player, "Made %s." % Game.item_title(item))
 
 
 # --- User ---

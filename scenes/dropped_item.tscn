@@ -1,0 +1,62 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/dropped_item.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="SceneReplicationConfig" id="net"]
+properties/0/path = NodePath(".:expiring")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
+[sub_resource type="SphereMesh" id="body"]
+radius = 0.17
+height = 0.34
+
+[sub_resource type="CylinderMesh" id="neck"]
+top_radius = 0.05
+bottom_radius = 0.05
+height = 0.18
+
+[sub_resource type="StandardMaterial3D" id="ringm"]
+shading_mode = 0
+albedo_color = Color(1, 1, 1, 1)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("ringm")
+inner_radius = 0.48
+outer_radius = 0.56
+rings = 40
+ring_segments = 6
+
+[node name="DroppedItem" type="Node3D" groups=["interactable"]]
+script = ExtResource("s")
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("net")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Ring" type="MeshInstance3D" parent="Visual"]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.03, 0)
+cast_shadow = 0
+mesh = SubResource("ring")
+
+[node name="Flask" type="Node3D" parent="Visual"]
+
+[node name="Placeholder" type="Node3D" parent="Visual/Flask"]
+
+[node name="Model" type="Node3D" parent="Visual/Flask" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+script = ExtResource("slot")
+key = "potion"
+size = Vector3(0.4, 0.42, 0.4)
+placeholders = [NodePath("../Placeholder")]
+
+[node name="Body" type="MeshInstance3D" parent="Visual/Flask/Placeholder"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.17, 0)
+mesh = SubResource("body")
+
+[node name="Neck" type="MeshInstance3D" parent="Visual/Flask/Placeholder"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.38, 0)
+mesh = SubResource("neck")
+

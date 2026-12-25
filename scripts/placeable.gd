@@ -11,6 +11,8 @@ extends StaticBody3D
 
 ## Id of the recipe that makes this object.
 var item_id := ""
+## How well it was made, from 0 to 3. Kept when it is picked up again.
+var quality := 0
 
 
 func _ready() -> void:

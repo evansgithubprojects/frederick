@@ -17,6 +17,8 @@ func _process(_delta: float) -> void:
 	if player and player.storage_open and not is_instance_valid(player.storage):
 		player.close_storage()
 	visible = player != null and player.storage_open
+	if visible:
+		_slots.slot_count = player.storage.capacity()
 	# The hotbar only catches clicks while a crate is open. Otherwise clicks use the item.
 	hotbar.mouse_filter = Control.MOUSE_FILTER_STOP if visible else Control.MOUSE_FILTER_IGNORE
 
@@ -38,7 +40,7 @@ func _store(index: int) -> void:
 	var player := Net.local_player()
 	if not visible or index >= player.pack.size():
 		return
-	if player.storage.items.size() >= StorageCrate.CAPACITY:
+	if player.storage.items.size() >= player.storage.capacity():
 		Game.say("The crate is full.")
 		return
 	player.storage.request_store.rpc_id(1, index, player.pack[index].id)

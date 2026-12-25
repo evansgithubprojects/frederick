@@ -54,7 +54,7 @@ theme_override_font_sizes/font_size = 22
 [node name="Controls" type="Label" parent="Box"]
 text = "Mouse: aim   WASD: move
 Shift: sneak   E: interact   Hold Tab: recipe book
-1-6 or wheel: choose item   Q or click: use item"
+1-6 or wheel: choose item   Q or click: use item   G: drop item"
 horizontal_alignment = 1
 theme_override_font_sizes/font_size = 14
 

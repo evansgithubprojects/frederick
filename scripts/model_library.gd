@@ -81,6 +81,26 @@ extends Resource
 	set(value):
 		wood = value
 		emit_changed()
+@export var potion: PackedScene:
+	set(value):
+		potion = value
+		emit_changed()
+@export var hay: PackedScene:
+	set(value):
+		hay = value
+		emit_changed()
+@export var logs: PackedScene:
+	set(value):
+		logs = value
+		emit_changed()
+@export var barrel: PackedScene:
+	set(value):
+		barrel = value
+		emit_changed()
+@export var low_wall: PackedScene:
+	set(value):
+		low_wall = value
+		emit_changed()
 
 @export_group("Nature")
 @export var tree: PackedScene:

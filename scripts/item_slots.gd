@@ -1,6 +1,7 @@
 class_name ItemSlots
 extends Control
 ## Draws a row of item slots. A red corner marks items that look suspicious to guards.
+## A gold price marks items the buyer wants; anything without one cannot be sold.
 
 signal slot_clicked(index: int)
 
@@ -74,10 +75,16 @@ func _draw_item(slot: Rect2, item: Dictionary, font: Font) -> void:
 		_:
 			draw_rect(Rect2(center + Vector2(-4.0, -18.0), Vector2(8.0, 12.0)), color.lightened(0.5))
 			draw_circle(center + Vector2(0.0, 3.0), 13.0, color)
-			for pip in item.quality:
-				draw_circle(Vector2(slot.position.x + 22.0 + pip * 8.0, slot.end.y - 6.0), 2.5, Color.WHITE)
+	# One dot per good hit in the skill check.
+	for pip in item.get("quality", 0):
+		draw_circle(slot.position + Vector2(22.0 + pip * 8.0, 8.0), 2.5, Color.WHITE)
 	if item.has("count"):
 		draw_string(font, slot.end - Vector2(24.0, 6.0), "x%d" % item.count, HORIZONTAL_ALIGNMENT_RIGHT, 20.0, 14)
+	var price := Game.sell_price(item)
+	if price > 0:
+		var at := Vector2(slot.position.x + 4.0, slot.end.y - 4.0)
+		draw_string_outline(font, at, "%dg" % price, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color(0.05, 0.05, 0.08))
+		draw_string(font, at, "%dg" % price, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, Color(1.0, 0.82, 0.25))
 	if Game.item_load(item) > 0:
 		var corner := Vector2(slot.end.x, slot.position.y)
 		draw_colored_polygon([corner, corner + Vector2(-13.0, 0.0), corner + Vector2(0.0, 13.0)], Color(0.95, 0.2, 0.15))

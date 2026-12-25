@@ -8,6 +8,7 @@ const SNEAK_SPEED := 2.4
 ## Guards chase at 5.5.
 const SWIFT_SPEED := 8.0
 const THROW_DISTANCE := 9.0
+const DROP_DISTANCE := 0.8
 const BANG_SNAP := preload("res://scenes/bang_snap.tscn")
 const PACK_SLOTS := 6
 const INTERACT_RADIUS := 2.2
@@ -153,6 +154,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_interact_with_nearest()
 	elif event.is_action_pressed("use_item"):
 		_use_equipped()
+	elif event.is_action_pressed("drop_item"):
+		var item := equipped_item()
+		if not item.is_empty():
+			_request_drop.rpc_id(1, equipped, item.id, net_yaw)
 	elif event.is_action_pressed("pick_up"):
 		var target := nearest_interactable()
 		if target is Placeable and target.can_pick_up():
@@ -179,7 +184,7 @@ func _use_equipped() -> void:
 	if Game.is_placeable(item):
 		PlacementSystem.find(get_tree()).place_ghost()
 	else:
-		_request_use.rpc_id(1, item.id, net_yaw)
+		_request_use.rpc_id(1, equipped, item.id, net_yaw)
 
 
 func _interact_with_nearest() -> void:
@@ -256,6 +261,20 @@ func take_potions() -> Array:
 	return potions
 
 
+## Removes everything the buyer wants and returns what it is worth.
+func sell_all() -> int:
+	var total := sale_value()
+	pack = pack.filter(func(i): return Game.sell_price(i) == 0)
+	return total
+
+
+func sale_value() -> int:
+	var total := 0
+	for item in pack:
+		total += Game.sell_price(item)
+	return total
+
+
 ## How suspicious the pack looks. Potions are riskier than raw ingredients.
 func contraband_load() -> int:
 	var total := 0
@@ -266,41 +285,55 @@ func contraband_load() -> int:
 
 # --- Gear ---
 
-## Uses up one piece of gear and returns it, or an empty dictionary. Server only.
-func take_gear(id: String) -> Dictionary:
-	for i in pack.size():
-		if pack[i].kind != "gear" or pack[i].id != id:
-			continue
-		var item: Dictionary = pack[i].duplicate()
-		var remaining := pack.duplicate()
-		if item.get("count", 1) > 1:
-			var rest := item.duplicate()
-			rest.count -= 1
-			remaining[i] = rest
-		else:
-			remaining.remove_at(i)
-		pack = remaining
-		return item
-	return {}
+## Uses up one piece of gear from a slot and returns it, or an empty dictionary if the slot
+## no longer holds that gear. Server only.
+func take_gear(index: int, id: String) -> Dictionary:
+	if index < 0 or index >= pack.size() or pack[index].kind != "gear" or pack[index].id != id:
+		return {}
+	var item: Dictionary = pack[index].duplicate()
+	var remaining := pack.duplicate()
+	if item.get("count", 1) > 1:
+		var rest := item.duplicate()
+		rest.count -= 1
+		remaining[index] = rest
+	else:
+		remaining.remove_at(index)
+	pack = remaining
+	return item
+
+
+## Drops a whole slot in front of the player. The id is sent too, so a slot that changed
+## meanwhile is never dropped by mistake.
+@rpc("any_peer", "call_local", "reliable")
+func _request_drop(index: int, id: String, yaw: float) -> void:
+	if not multiplayer.is_server() or Game.over or not is_finite(yaw) \
+			or multiplayer.get_remote_sender_id() != get_multiplayer_authority():
+		return
+	if index < 0 or index >= pack.size() or pack[index].id != id:
+		return
+	var remaining := pack.duplicate()
+	var item: Dictionary = remaining.pop_at(index)
+	pack = remaining
+	ItemDrops.find(get_tree()).drop(item, _landing_point(yaw, DROP_DISTANCE))
 
 
 ## New gear needs a case here and a recipe with a "use" name.
 @rpc("any_peer", "call_local", "reliable")
-func _request_use(id: String, yaw: float) -> void:
+func _request_use(index: int, id: String, yaw: float) -> void:
 	if not multiplayer.is_server() or Game.over \
 			or multiplayer.get_remote_sender_id() != get_multiplayer_authority():
 		return
 	# Placeables go through the PlacementSystem instead.
 	if Game.get_recipe(id).has("scene"):
 		return
-	var item := take_gear(id)
+	var item := take_gear(index, id)
 	if item.is_empty():
 		return
 	match id:
 		"swift":
-			_start_swift.rpc_id(get_multiplayer_authority(), Game.SWIFT_SECONDS[item.quality])
+			_start_swift.rpc_id(get_multiplayer_authority(), Game.item_level(item))
 		"snaps":
-			_show_throw.rpc(global_position + Vector3.UP, _landing_point(yaw))
+			_show_throw.rpc(global_position + Vector3.UP, _landing_point(yaw), Game.item_level(item))
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -310,10 +343,10 @@ func _start_swift(seconds: float) -> void:
 
 
 ## Throws clear crates but stop at walls and trees.
-func _landing_point(yaw: float) -> Vector3:
+func _landing_point(yaw: float, distance := THROW_DISTANCE) -> Vector3:
 	var direction := Vector3(-sin(yaw), 0.0, -cos(yaw))
 	var start := global_position + Vector3.UP * 2.0
-	var end := start + direction * THROW_DISTANCE
+	var end := start + direction * distance
 	var space := get_world_3d().direct_space_state
 	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(start, end, 1))
 	if hit:
@@ -323,12 +356,13 @@ func _landing_point(yaw: float) -> Vector3:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func _show_throw(from: Vector3, to: Vector3) -> void:
+func _show_throw(from: Vector3, to: Vector3, noise_radius: float) -> void:
 	if multiplayer.get_remote_sender_id() != 1:
 		return
 	var snap: BangSnap = BANG_SNAP.instantiate()
 	snap.from = from
 	snap.to = to
+	snap.noise_radius = noise_radius
 	get_tree().current_scene.add_child(snap)
 
 

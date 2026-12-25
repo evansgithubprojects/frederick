@@ -1,76 +1,23 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://hq3pjfdts4hd"]
 
-[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
-[ext_resource type="Script" path="res://scripts/main.gd" id="main"]
-[ext_resource type="Script" path="res://scripts/cauldron.gd" id="cauldron"]
-[ext_resource type="Script" path="res://scripts/buyer.gd" id="buyer"]
-[ext_resource type="Script" path="res://scripts/clerk.gd" id="clerk"]
-[ext_resource type="Script" path="res://scripts/crafting_bench.gd" id="bench"]
-[ext_resource type="Script" path="res://scripts/level_navigation.gd" id="nav"]
-[ext_resource type="Script" path="res://scripts/placement_system.gd" id="place"]
-[ext_resource type="Script" path="res://scripts/build_area.gd" id="area"]
-[ext_resource type="Script" path="res://scripts/warmup.gd" id="warm"]
-[ext_resource type="PackedScene" path="res://scenes/wood_pile.tscn" id="wood"]
-[ext_resource type="Script" path="res://scripts/follow_camera.gd" id="camera"]
+[ext_resource type="Script" uid="uid://fivlyjmaoo0s" path="res://scripts/build_area.gd" id="area"]
+[ext_resource type="Script" uid="uid://dq6roptedt71l" path="res://scripts/crafting_bench.gd" id="bench"]
+[ext_resource type="Script" uid="uid://cyho4iq4sein1" path="res://scripts/buyer.gd" id="buyer"]
+[ext_resource type="Script" uid="uid://cevx5tqemvhfi" path="res://scripts/follow_camera.gd" id="camera"]
+[ext_resource type="Script" uid="uid://djc08oma7tfsd" path="res://scripts/cauldron.gd" id="cauldron"]
 [ext_resource type="PackedScene" path="res://scenes/civilian.tscn" id="civilian"]
+[ext_resource type="Script" uid="uid://dqyadmmkupk4a" path="res://scripts/clerk.gd" id="clerk"]
+[ext_resource type="Script" uid="uid://ba1d4a06jqgvi" path="res://scripts/item_drops.gd" id="drops"]
 [ext_resource type="PackedScene" path="res://scenes/guard.tscn" id="guard"]
-[ext_resource type="PackedScene" path="res://scenes/plant.tscn" id="plant"]
-[ext_resource type="PackedScene" path="res://scenes/tree.tscn" id="tree"]
 [ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="hud"]
-
-[sub_resource type="StandardMaterial3D" id="snow"]
-albedo_color = Color(0.78, 0.84, 0.92, 1)
-roughness = 1
-
-[sub_resource type="StandardMaterial3D" id="stone"]
-albedo_color = Color(0.36, 0.38, 0.43, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="dark"]
-albedo_color = Color(0.24, 0.25, 0.3, 1)
-roughness = 0.95
-
-[sub_resource type="StandardMaterial3D" id="wood"]
-albedo_color = Color(0.34, 0.22, 0.13, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="road"]
-albedo_color = Color(0.5, 0.5, 0.53, 1)
-roughness = 1
-
-[sub_resource type="StandardMaterial3D" id="bark"]
-albedo_color = Color(0.85, 0.83, 0.78, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="red"]
-albedo_color = Color(0.6, 0.07, 0.07, 1)
-roughness = 0.9
-
-[sub_resource type="StandardMaterial3D" id="iron"]
-albedo_color = Color(0.1, 0.1, 0.12, 1)
-roughness = 0.5
-
-[sub_resource type="StandardMaterial3D" id="brew"]
-albedo_color = Color(0.3, 1, 0.4, 1)
-roughness = 0.4
-emission_enabled = true
-emission = Color(0.3, 1, 0.4, 1)
-emission_energy_multiplier = 2
-
-[sub_resource type="StandardMaterial3D" id="fire"]
-albedo_color = Color(1, 0.55, 0.15, 1)
-roughness = 0.5
-emission_enabled = true
-emission = Color(1, 0.55, 0.15, 1)
-emission_energy_multiplier = 3
-
-[sub_resource type="StandardMaterial3D" id="skin"]
-albedo_color = Color(0.8, 0.62, 0.5, 1)
-roughness = 0.8
-
-[sub_resource type="StandardMaterial3D" id="void"]
-albedo_color = Color(0.01, 0.01, 0.02, 1)
-roughness = 1
+[ext_resource type="Script" uid="uid://b7qfvtmk0laef" path="res://scripts/main.gd" id="main"]
+[ext_resource type="Script" uid="uid://dl1pcioujyfu5" path="res://scripts/level_navigation.gd" id="nav"]
+[ext_resource type="Script" uid="uid://dip4rol50t42x" path="res://scripts/placement_system.gd" id="place"]
+[ext_resource type="PackedScene" path="res://scenes/plant.tscn" id="plant"]
+[ext_resource type="Script" uid="uid://d2gbxwdmb5v55" path="res://scripts/model_slot.gd" id="slot"]
+[ext_resource type="PackedScene" path="res://scenes/tree.tscn" id="tree"]
+[ext_resource type="Script" uid="uid://gfp50j0fbb2e" path="res://scripts/warmup.gd" id="warm"]
+[ext_resource type="PackedScene" path="res://scenes/wood_pile.tscn" id="wood"]
 
 [sub_resource type="ProceduralSkyMaterial" id="skym"]
 sky_top_color = Color(0.05, 0.08, 0.16, 1)
@@ -96,8 +43,46 @@ fog_density = 0.006
 geometry_parsed_geometry_type = 1
 geometry_collision_mask = 1
 agent_height = 1.75
-agent_radius = 0.5
-agent_max_climb = 0.25
+
+[sub_resource type="StandardMaterial3D" id="snow"]
+albedo_color = Color(0.78, 0.84, 0.92, 1)
+
+[sub_resource type="StandardMaterial3D" id="road"]
+albedo_color = Color(0.5, 0.5, 0.53, 1)
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.36, 0.38, 0.43, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.24, 0.25, 0.3, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.34, 0.22, 0.13, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="straw"]
+albedo_color = Color(0.72, 0.58, 0.28, 1)
+
+[sub_resource type="StandardMaterial3D" id="log"]
+albedo_color = Color(0.42, 0.28, 0.17, 1)
+roughness = 0.95
+
+[sub_resource type="StandardMaterial3D" id="bark"]
+albedo_color = Color(0.85, 0.83, 0.78, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="red"]
+albedo_color = Color(0.6, 0.07, 0.07, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="void"]
+albedo_color = Color(0.01, 0.01, 0.02, 1)
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.1, 0.1, 0.12, 1)
+roughness = 0.5
 
 [sub_resource type="WorldBoundaryShape3D" id="bound0"]
 plane = Plane(1, 0, 0, -22.6)
@@ -107,6 +92,24 @@ plane = Plane(-1, 0, 0, -22.6)
 
 [sub_resource type="WorldBoundaryShape3D" id="bound2"]
 plane = Plane(0, 0, -1, -32)
+
+[sub_resource type="StandardMaterial3D" id="brew"]
+albedo_color = Color(0.3, 1, 0.4, 1)
+roughness = 0.4
+emission_enabled = true
+emission = Color(0.3, 1, 0.4, 1)
+emission_energy_multiplier = 2.0
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.8, 0.62, 0.5, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="fire"]
+albedo_color = Color(1, 0.55, 0.15, 1)
+roughness = 0.5
+emission_enabled = true
+emission = Color(1, 0.55, 0.15, 1)
+emission_energy_multiplier = 3.0
 
 [sub_resource type="ParticleProcessMaterial" id="snowproc"]
 emission_shape = 3
@@ -122,1162 +125,1411 @@ shading_mode = 0
 albedo_color = Color(0.9, 0.95, 1, 1)
 
 [sub_resource type="SphereMesh" id="flake"]
+material = SubResource("flakem")
 radius = 0.025
 height = 0.05
 radial_segments = 4
 rings = 2
-material = SubResource("flakem")
 
-[node name="Main" type="Node3D"]
+[node name="Main" type="Node3D" unique_id=2072445869]
 script = ExtResource("main")
 
-[node name="Environment" type="WorldEnvironment" parent="."]
+[node name="Environment" type="WorldEnvironment" parent="." unique_id=4308864]
 environment = SubResource("env")
 
-[node name="Moon" type="DirectionalLight3D" parent="."]
+[node name="Moon" type="DirectionalLight3D" parent="." unique_id=29180205]
 transform = Transform3D(0.82, -0.44, 0.37, 0, 0.64, 0.77, -0.57, -0.63, 0.53, 0, 20, 0)
 light_color = Color(0.7, 0.8, 1, 1)
 light_energy = 0.4
 shadow_enabled = true
 
-[node name="World" type="NavigationRegion3D" parent="."]
+[node name="World" type="NavigationRegion3D" parent="." unique_id=519684905]
 navigation_mesh = SubResource("nav")
 script = ExtResource("nav")
 
-[node name="Ground" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.0, -0.5, 0.0)
+[node name="Ground" type="CSGBox3D" parent="World" unique_id=298194740]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 use_collision = true
 size = Vector3(80, 1, 90)
 material = SubResource("snow")
 
-[node name="Road" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -5, 0.01, 8)
+[node name="Road" type="CSGBox3D" parent="World" unique_id=1272259060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0.01, 8)
 size = Vector3(3.4, 0.04, 40)
 material = SubResource("road")
 
-[node name="SouthWallA" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -14.5, 1.75, 0.0)
+[node name="SouthWallA" type="CSGBox3D" parent="World" unique_id=271839590 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.5, 1.75, 0)
 use_collision = true
 size = Vector3(15, 3.5, 1.5)
 material = SubResource("stone")
 
-[node name="SouthWallB" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 5.0, 1.75, 0.0)
+[node name="SouthWallB" type="CSGBox3D" parent="World" unique_id=1541983271 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.75, 0)
 use_collision = true
 size = Vector3(16, 3.5, 1.5)
 material = SubResource("stone")
 
-[node name="SouthWallC" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 18.75, 1.75, 0.0)
+[node name="SouthWallC" type="CSGBox3D" parent="World" unique_id=1802168999 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.75, 1.75, 0)
 use_collision = true
 size = Vector3(6.5, 3.5, 1.5)
 material = SubResource("stone")
 
-[node name="WestWall" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -22.0, 1.75, -16.0)
+[node name="WestWall" type="CSGBox3D" parent="World" unique_id=1665937791 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 1.75, -16)
 use_collision = true
 size = Vector3(1.5, 3.5, 32)
 material = SubResource("stone")
 
-[node name="EastWall" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 22.0, 1.75, -16.0)
+[node name="EastWall" type="CSGBox3D" parent="World" unique_id=685408941 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 1.75, -16)
 use_collision = true
 size = Vector3(1.5, 3.5, 32)
 material = SubResource("stone")
 
-[node name="NorthWall" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.0, 1.75, -32.0)
+[node name="NorthWall" type="CSGBox3D" parent="World" unique_id=594046769 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.75, -32)
 use_collision = true
 size = Vector3(44, 3.5, 1.5)
 material = SubResource("stone")
 
-[node name="Tower0" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -22, 3.0, 0)
+[node name="Tower0" type="CSGCylinder3D" parent="World" unique_id=1919389702]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 3, 0)
 use_collision = true
 radius = 2.2
-height = 6
+height = 6.0
 sides = 12
 material = SubResource("dark")
 
-[node name="TowerRoof0" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -22, 7.25, 0)
-use_collision = false
-radius = 2.6
-height = 2.5
-sides = 12
-cone = true
-material = SubResource("snow")
-
-[node name="Model" type="Node3D" parent="World/Tower0" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -3, 0)
+[node name="Model" type="Node3D" parent="World/Tower0" unique_id=157463769 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 0)
 script = ExtResource("slot")
 key = "tower"
 size = Vector3(4.4, 8.5, 4.4)
 stretch = true
 placeholders = [NodePath(".."), NodePath("../../TowerRoof0")]
 
-[node name="Tower1" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 22, 3.0, 0)
-use_collision = true
-radius = 2.2
-height = 6
-sides = 12
-material = SubResource("dark")
-
-[node name="TowerRoof1" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 22, 7.25, 0)
-use_collision = false
+[node name="TowerRoof0" type="CSGCylinder3D" parent="World" unique_id=1948236670]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 7.25, 0)
 radius = 2.6
 height = 2.5
 sides = 12
 cone = true
 material = SubResource("snow")
 
-[node name="Model" type="Node3D" parent="World/Tower1" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -3, 0)
+[node name="Tower1" type="CSGCylinder3D" parent="World" unique_id=1058989732]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3, 0)
+use_collision = true
+radius = 2.2
+height = 6.0
+sides = 12
+material = SubResource("dark")
+
+[node name="Model" type="Node3D" parent="World/Tower1" unique_id=1320283461 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 0)
 script = ExtResource("slot")
 key = "tower"
 size = Vector3(4.4, 8.5, 4.4)
 stretch = true
 placeholders = [NodePath(".."), NodePath("../../TowerRoof1")]
 
-[node name="Tower2" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -22, 3.0, -32)
-use_collision = true
-radius = 2.2
-height = 6
-sides = 12
-material = SubResource("dark")
-
-[node name="TowerRoof2" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -22, 7.25, -32)
-use_collision = false
+[node name="TowerRoof1" type="CSGCylinder3D" parent="World" unique_id=772694387]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7.25, 0)
 radius = 2.6
 height = 2.5
 sides = 12
 cone = true
 material = SubResource("snow")
 
-[node name="Model" type="Node3D" parent="World/Tower2" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -3, 0)
+[node name="Tower2" type="CSGCylinder3D" parent="World" unique_id=607085579]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 3, -32)
+use_collision = true
+radius = 2.2
+height = 6.0
+sides = 12
+material = SubResource("dark")
+
+[node name="Model" type="Node3D" parent="World/Tower2" unique_id=1741907120 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 0)
 script = ExtResource("slot")
 key = "tower"
 size = Vector3(4.4, 8.5, 4.4)
 stretch = true
 placeholders = [NodePath(".."), NodePath("../../TowerRoof2")]
 
-[node name="Tower3" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 22, 3.0, -32)
-use_collision = true
-radius = 2.2
-height = 6
-sides = 12
-material = SubResource("dark")
-
-[node name="TowerRoof3" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 22, 7.25, -32)
-use_collision = false
+[node name="TowerRoof2" type="CSGCylinder3D" parent="World" unique_id=245653275]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 7.25, -32)
 radius = 2.6
 height = 2.5
 sides = 12
 cone = true
 material = SubResource("snow")
 
-[node name="Model" type="Node3D" parent="World/Tower3" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -3, 0)
+[node name="Tower3" type="CSGCylinder3D" parent="World" unique_id=1171870769]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 3, -32)
+use_collision = true
+radius = 2.2
+height = 6.0
+sides = 12
+material = SubResource("dark")
+
+[node name="Model" type="Node3D" parent="World/Tower3" unique_id=355570311 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -3, 0)
 script = ExtResource("slot")
 key = "tower"
 size = Vector3(4.4, 8.5, 4.4)
 stretch = true
 placeholders = [NodePath(".."), NodePath("../../TowerRoof3")]
 
-[node name="GateTowerL" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.8, 2.3, 0.0)
+[node name="TowerRoof3" type="CSGCylinder3D" parent="World" unique_id=1604193524]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22, 7.25, -32)
+radius = 2.6
+height = 2.5
+sides = 12
+cone = true
+material = SubResource("snow")
+
+[node name="GateTowerL" type="CSGBox3D" parent="World" unique_id=1465100955 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 2.3, 0)
 use_collision = true
 size = Vector3(1.6, 4.6, 2.4)
 material = SubResource("dark")
 
-[node name="GateTowerR" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -2.2, 2.3, 0.0)
+[node name="GateTowerR" type="CSGBox3D" parent="World" unique_id=308883380 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.2, 2.3, 0)
 use_collision = true
 size = Vector3(1.6, 4.6, 2.4)
 material = SubResource("dark")
 
-[node name="Keep" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.0, 4.0, -27.5)
+[node name="Keep" type="CSGBox3D" parent="World" unique_id=1017915430 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, -27.5)
 use_collision = true
 size = Vector3(14, 8, 7)
 material = SubResource("dark")
 
-[node name="KeepRoof" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.0, 8.2, -27.5)
-use_collision = true
-size = Vector3(14.8, 0.4, 7.8)
-material = SubResource("snow")
-
-[node name="Model" type="Node3D" parent="World/Keep" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -4, 0)
+[node name="Model" type="Node3D" parent="World/Keep" unique_id=620663879 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -4, 0)
 script = ExtResource("slot")
 key = "keep"
 size = Vector3(14, 8.4, 7)
 stretch = true
 placeholders = [NodePath(".."), NodePath("../../KeepRoof")]
 
-[node name="CellarSouth" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -16.5, 1.3, -22.25)
+[node name="KeepRoof" type="CSGBox3D" parent="World" unique_id=107426996]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 8.2, -27.5)
+use_collision = true
+size = Vector3(14.8, 0.4, 7.8)
+material = SubResource("snow")
+
+[node name="CellarSouth" type="CSGBox3D" parent="World" unique_id=1804958432 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 1.3, -22.25)
 use_collision = true
 size = Vector3(9, 2.6, 0.5)
 material = SubResource("wood")
 
-[node name="CellarEastA" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -12.25, 1.3, -23.25)
+[node name="CellarEastA" type="CSGBox3D" parent="World" unique_id=2024770749 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 1.3, -23.25)
 use_collision = true
 size = Vector3(0.5, 2.6, 2.5)
 material = SubResource("wood")
 
-[node name="CellarEastB" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -12.25, 1.3, -29.0)
+[node name="CellarEastB" type="CSGBox3D" parent="World" unique_id=1486744760 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.25, 1.3, -29)
 use_collision = true
 size = Vector3(0.5, 2.6, 4)
 material = SubResource("wood")
 
-[node name="Stable" type="CSGBox3D" parent="World" groups=["map_walls"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 16.0, 2.0, -25.0)
+[node name="Stable" type="CSGBox3D" parent="World" unique_id=1668935916 groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2, -25)
 use_collision = true
 size = Vector3(8, 4, 8)
 material = SubResource("wood")
 
-[node name="StableRoof" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 16.0, 4.15, -25.0)
-use_collision = true
-size = Vector3(8.6, 0.3, 8.6)
-material = SubResource("snow")
-
-[node name="Model" type="Node3D" parent="World/Stable" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -2, 0)
+[node name="Model" type="Node3D" parent="World/Stable" unique_id=2024039285 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
 script = ExtResource("slot")
 key = "stable"
 size = Vector3(8, 4.3, 8)
 stretch = true
 placeholders = [NodePath(".."), NodePath("../../StableRoof")]
 
-[node name="Crates0" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.0, 0.65, -7.5)
+[node name="StableRoof" type="CSGBox3D" parent="World" unique_id=1313400727]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 4.15, -25)
+use_collision = true
+size = Vector3(8.6, 0.3, 8.6)
+material = SubResource("snow")
+
+[node name="Crates0" type="CSGBox3D" parent="World" unique_id=1295889428]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.65, -7.5)
 use_collision = true
 size = Vector3(2.5, 1.3, 1.2)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Crates0" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -0.65, 0)
+[node name="Model" type="Node3D" parent="World/Crates0" unique_id=1368869062 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
 script = ExtResource("slot")
 key = "crates"
 size = Vector3(2.5, 1.3, 1.2)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Crates1" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -12.0, 0.65, -12.0)
+[node name="Crates1" type="CSGBox3D" parent="World" unique_id=1770031496]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0.65, -12)
 use_collision = true
 size = Vector3(1.5, 1.3, 3)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Crates1" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 0, -0.65, 0)
+[node name="Model" type="Node3D" parent="World/Crates1" unique_id=226049556 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -0.65, 0)
 script = ExtResource("slot")
 key = "crates"
 size = Vector3(3, 1.3, 1.5)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Crates2" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 1.0, 0.65, -15.0)
+[node name="Crates2" type="CSGBox3D" parent="World" unique_id=1017487977]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0.65, -15)
 use_collision = true
 size = Vector3(3, 1.3, 1.2)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Crates2" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -0.65, 0)
+[node name="Model" type="Node3D" parent="World/Crates2" unique_id=617558974 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
 script = ExtResource("slot")
 key = "crates"
 size = Vector3(3, 1.3, 1.2)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Crates3" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 5.0, 0.65, -7.0)
+[node name="Crates3" type="CSGBox3D" parent="World" unique_id=696957368]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0.65, -7)
 use_collision = true
 size = Vector3(1.2, 1.3, 2.5)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Crates3" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 0, -0.65, 0)
+[node name="Model" type="Node3D" parent="World/Crates3" unique_id=232039848 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -0.65, 0)
 script = ExtResource("slot")
 key = "crates"
 size = Vector3(2.5, 1.3, 1.2)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Crates4" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 13.0, 0.65, -9.0)
+[node name="Crates4" type="CSGBox3D" parent="World" unique_id=214184876]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 13, 0.65, -9)
 use_collision = true
 size = Vector3(2.5, 1.3, 1.2)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Crates4" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -0.65, 0)
+[node name="Model" type="Node3D" parent="World/Crates4" unique_id=1801954387 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
 script = ExtResource("slot")
 key = "crates"
 size = Vector3(2.5, 1.3, 1.2)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Crates5" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -14.0, 0.65, -18.0)
+[node name="Crates5" type="CSGBox3D" parent="World" unique_id=578218406]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0.65, -18)
 use_collision = true
 size = Vector3(3, 1.3, 1.2)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Crates5" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -0.65, 0)
+[node name="Model" type="Node3D" parent="World/Crates5" unique_id=1617123723 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
 script = ExtResource("slot")
 key = "crates"
 size = Vector3(3, 1.3, 1.2)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Crates6" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 17.5, 0.65, -13.0)
+[node name="Crates6" type="CSGBox3D" parent="World" unique_id=1101017194]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.5, 0.65, -13)
 use_collision = true
 size = Vector3(1.2, 1.3, 2)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Crates6" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(0.0000, 0, 1.0000, 0, 1, 0, -1.0000, 0, 0.0000, 0, -0.65, 0)
+[node name="Model" type="Node3D" parent="World/Crates6" unique_id=2103382880 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -0.65, 0)
 script = ExtResource("slot")
 key = "crates"
 size = Vector3(2, 1.3, 1.2)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Crates7" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -10.0, 0.65, 5.0)
+[node name="Crates7" type="CSGBox3D" parent="World" unique_id=1642836518]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10, 0.65, 5)
 use_collision = true
 size = Vector3(3, 1.3, 1.2)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Crates7" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -0.65, 0)
+[node name="Model" type="Node3D" parent="World/Crates7" unique_id=333147622 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
 script = ExtResource("slot")
 key = "crates"
 size = Vector3(3, 1.3, 1.2)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Crates8" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 9.0, 0.65, 8.0)
+[node name="Crates8" type="CSGBox3D" parent="World" unique_id=1166050395]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 0.65, 8)
 use_collision = true
 size = Vector3(2.5, 1.3, 1.2)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Crates8" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -0.65, 0)
+[node name="Model" type="Node3D" parent="World/Crates8" unique_id=174296954 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
 script = ExtResource("slot")
 key = "crates"
 size = Vector3(2.5, 1.3, 1.2)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Crates9" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 18.0, 0.65, 8.0)
+[node name="Crates9" type="CSGBox3D" parent="World" unique_id=1806608575]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0.65, 8)
 use_collision = true
 size = Vector3(2, 1.3, 1.2)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Crates9" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -0.65, 0)
+[node name="Model" type="Node3D" parent="World/Crates9" unique_id=735221006 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
 script = ExtResource("slot")
 key = "crates"
 size = Vector3(2, 1.3, 1.2)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Well" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.45, -9.5)
+[node name="Hay0" type="CSGBox3D" parent="World" unique_id=446170521]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.95, -15.5)
 use_collision = true
-radius = 1
+size = Vector3(2.2, 1.9, 2.2)
+material = SubResource("straw")
+
+[node name="Model" type="Node3D" parent="World/Hay0" unique_id=834053575 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0)
+script = ExtResource("slot")
+key = "hay"
+size = Vector3(2.2, 1.9, 2.2)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="Hay1" type="CSGBox3D" parent="World" unique_id=1745795423]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.5, 0.95, -6.5)
+use_collision = true
+size = Vector3(2.4, 1.9, 1.6)
+material = SubResource("straw")
+
+[node name="Model" type="Node3D" parent="World/Hay1" unique_id=769162175 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0)
+script = ExtResource("slot")
+key = "hay"
+size = Vector3(2.4, 1.9, 1.6)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="Hay2" type="CSGBox3D" parent="World" unique_id=2071818330]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.5, 0.95, -22.5)
+use_collision = true
+size = Vector3(1.6, 1.9, 1.6)
+material = SubResource("straw")
+
+[node name="Model" type="Node3D" parent="World/Hay2" unique_id=1326098697 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0)
+script = ExtResource("slot")
+key = "hay"
+size = Vector3(1.6, 1.9, 1.6)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="Hay3" type="CSGBox3D" parent="World" unique_id=862846090]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.3, 0.95, -16.5)
+use_collision = true
+size = Vector3(1.6, 1.9, 1.6)
+material = SubResource("straw")
+
+[node name="Model" type="Node3D" parent="World/Hay3" unique_id=176399158 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0)
+script = ExtResource("slot")
+key = "hay"
+size = Vector3(1.6, 1.9, 1.6)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="Logs0" type="CSGBox3D" parent="World" unique_id=1359400158]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17.5, 0.95, -12.5)
+use_collision = true
+size = Vector3(1.4, 1.9, 3)
+material = SubResource("log")
+
+[node name="Model" type="Node3D" parent="World/Logs0" unique_id=1034504574 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -0.95, 0)
+script = ExtResource("slot")
+key = "logs"
+size = Vector3(3, 1.9, 1.4)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="Logs1" type="CSGBox3D" parent="World" unique_id=1299965540]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0.95, -6)
+use_collision = true
+size = Vector3(3, 1.9, 1.2)
+material = SubResource("log")
+
+[node name="Model" type="Node3D" parent="World/Logs1" unique_id=2072768636 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0)
+script = ExtResource("slot")
+key = "logs"
+size = Vector3(3, 1.9, 1.2)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="Logs2" type="CSGBox3D" parent="World" unique_id=2015622690]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 0.95, -21)
+use_collision = true
+size = Vector3(3, 1.9, 1.2)
+material = SubResource("log")
+
+[node name="Model" type="Node3D" parent="World/Logs2" unique_id=129135212 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.95, 0)
+script = ExtResource("slot")
+key = "logs"
+size = Vector3(3, 1.9, 1.2)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="Wagon0" type="CSGBox3D" parent="World" unique_id=2130669719]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.85, -14.2)
+use_collision = true
+size = Vector3(2.6, 1.7, 1.5)
+material = SubResource("wood")
+
+[node name="Model" type="Node3D" parent="World/Wagon0" unique_id=989578732 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.85, 0)
+script = ExtResource("slot")
+key = "cart"
+size = Vector3(2.6, 1.7, 1.5)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="LowWall0" type="CSGBox3D" parent="World" unique_id=174528379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0.7, -21)
+use_collision = true
+size = Vector3(2.6, 1.4, 0.8)
+material = SubResource("stone")
+
+[node name="Model" type="Node3D" parent="World/LowWall0" unique_id=425579941 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, 0)
+script = ExtResource("slot")
+key = "low_wall"
+size = Vector3(2.6, 1.4, 0.8)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="LowWall1" type="CSGBox3D" parent="World" unique_id=2089871307]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0.7, -11)
+use_collision = true
+size = Vector3(0.8, 1.4, 2.4)
+material = SubResource("stone")
+
+[node name="Model" type="Node3D" parent="World/LowWall1" unique_id=1212190634 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -0.7, 0)
+script = ExtResource("slot")
+key = "low_wall"
+size = Vector3(2.4, 1.4, 0.8)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="LowWall2" type="CSGBox3D" parent="World" unique_id=178866374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.5, 0.7, -15)
+use_collision = true
+size = Vector3(0.8, 1.4, 2.4)
+material = SubResource("stone")
+
+[node name="Model" type="Node3D" parent="World/LowWall2" unique_id=1367869185 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, -0.7, 0)
+script = ExtResource("slot")
+key = "low_wall"
+size = Vector3(2.4, 1.4, 0.8)
+stretch = true
+placeholders = [NodePath("..")]
+
+[node name="Barrel0" type="CSGCylinder3D" parent="World" unique_id=2091368820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.5, 0.65, -2.8)
+use_collision = true
+height = 1.3
+sides = 12
+material = SubResource("wood")
+
+[node name="Model" type="Node3D" parent="World/Barrel0" unique_id=532584446 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
+script = ExtResource("slot")
+key = "barrel"
+size = Vector3(1, 1.3, 1)
+placeholders = [NodePath("..")]
+
+[node name="Barrel1" type="CSGCylinder3D" parent="World" unique_id=203379498]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.5, 0.65, -2.5)
+use_collision = true
+height = 1.3
+sides = 12
+material = SubResource("wood")
+
+[node name="Model" type="Node3D" parent="World/Barrel1" unique_id=1084905999 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
+script = ExtResource("slot")
+key = "barrel"
+size = Vector3(1, 1.3, 1)
+placeholders = [NodePath("..")]
+
+[node name="Barrel2" type="CSGCylinder3D" parent="World" unique_id=225155368]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.65, -2.4)
+use_collision = true
+height = 1.3
+sides = 12
+material = SubResource("wood")
+
+[node name="Model" type="Node3D" parent="World/Barrel2" unique_id=1028420174 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
+script = ExtResource("slot")
+key = "barrel"
+size = Vector3(1, 1.3, 1)
+placeholders = [NodePath("..")]
+
+[node name="Barrel3" type="CSGCylinder3D" parent="World" unique_id=1426173681]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 0.65, -2.6)
+use_collision = true
+height = 1.3
+sides = 12
+material = SubResource("wood")
+
+[node name="Model" type="Node3D" parent="World/Barrel3" unique_id=524335998 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
+script = ExtResource("slot")
+key = "barrel"
+size = Vector3(1, 1.3, 1)
+placeholders = [NodePath("..")]
+
+[node name="Barrel4" type="CSGCylinder3D" parent="World" unique_id=698277602]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.3, 0.65, -9)
+use_collision = true
+height = 1.3
+sides = 12
+material = SubResource("wood")
+
+[node name="Model" type="Node3D" parent="World/Barrel4" unique_id=1952173206 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
+script = ExtResource("slot")
+key = "barrel"
+size = Vector3(1, 1.3, 1)
+placeholders = [NodePath("..")]
+
+[node name="Barrel5" type="CSGCylinder3D" parent="World" unique_id=45163035]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20.2, 0.65, -15.5)
+use_collision = true
+height = 1.3
+sides = 12
+material = SubResource("wood")
+
+[node name="Model" type="Node3D" parent="World/Barrel5" unique_id=737017243 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
+script = ExtResource("slot")
+key = "barrel"
+size = Vector3(1, 1.3, 1)
+placeholders = [NodePath("..")]
+
+[node name="Barrel6" type="CSGCylinder3D" parent="World" unique_id=1289131234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0.65, -17)
+use_collision = true
+height = 1.3
+sides = 12
+material = SubResource("wood")
+
+[node name="Model" type="Node3D" parent="World/Barrel6" unique_id=1810615479 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
+script = ExtResource("slot")
+key = "barrel"
+size = Vector3(1, 1.3, 1)
+placeholders = [NodePath("..")]
+
+[node name="Barrel7" type="CSGCylinder3D" parent="World" unique_id=800935674]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.5, 0.65, -17.4)
+use_collision = true
+height = 1.3
+sides = 12
+material = SubResource("wood")
+
+[node name="Model" type="Node3D" parent="World/Barrel7" unique_id=378263185 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.65, 0)
+script = ExtResource("slot")
+key = "barrel"
+size = Vector3(1, 1.3, 1)
+placeholders = [NodePath("..")]
+
+[node name="Well" type="CSGCylinder3D" parent="World" unique_id=251808784]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, -9.5)
+use_collision = true
+radius = 1.0
 height = 0.9
 sides = 12
 material = SubResource("stone")
 
-[node name="Model" type="Node3D" parent="World/Well" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -0.45, 0)
+[node name="Model" type="Node3D" parent="World/Well" unique_id=517833426 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.45, 0)
 script = ExtResource("slot")
 key = "well"
 size = Vector3(2, 1.8, 2)
 placeholders = [NodePath("..")]
 
-[node name="HeartTrunk" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 8, 1.3, -13)
+[node name="HeartTrunk" type="CSGCylinder3D" parent="World" unique_id=1512570541]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.3, -13)
 use_collision = true
-radius = 0.5
 height = 2.6
 sides = 12
 material = SubResource("bark")
 
-[node name="HeartLeaves0" type="CSGSphere3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 8, 3.0, -13)
-radius = 1.6
-material = SubResource("red")
-
-[node name="HeartLeaves1" type="CSGSphere3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 7.2, 2.8, -12.4)
-radius = 1.1
-material = SubResource("red")
-
-[node name="HeartLeaves2" type="CSGSphere3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 8.9, 2.8, -13.4)
-radius = 1.2
-material = SubResource("red")
-
-[node name="Model" type="Node3D" parent="World/HeartTrunk" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -1.3, 0)
+[node name="Model" type="Node3D" parent="World/HeartTrunk" unique_id=1627560537 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.3, 0)
 script = ExtResource("slot")
 key = "heart_tree"
 size = Vector3(4, 4.8, 4)
 placeholders = [NodePath(".."), NodePath("../../HeartLeaves0"), NodePath("../../HeartLeaves1"), NodePath("../../HeartLeaves2")]
 
-[node name="BuyerCart" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 17.75, 0.6, 24.7)
+[node name="HeartLeaves0" type="CSGSphere3D" parent="World" unique_id=1015473567]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 3, -13)
+radius = 1.6
+material = SubResource("red")
+
+[node name="HeartLeaves1" type="CSGSphere3D" parent="World" unique_id=1565458000]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.2, 2.8, -12.4)
+radius = 1.1
+material = SubResource("red")
+
+[node name="HeartLeaves2" type="CSGSphere3D" parent="World" unique_id=945237869]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 2.8, -13.4)
+radius = 1.2
+material = SubResource("red")
+
+[node name="BuyerCart" type="CSGBox3D" parent="World" unique_id=1827158474]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.75, 0.6, 24.7)
 use_collision = true
 size = Vector3(2.5, 1.2, 1.4)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/BuyerCart" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -0.6, 0)
+[node name="Model" type="Node3D" parent="World/BuyerCart" unique_id=654352967 node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.6, 0)
 script = ExtResource("slot")
 key = "cart"
 size = Vector3(2.5, 1.2, 1.4)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Tree0" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(0.9000, 0, 0.0000, 0, 0.9, 0, -0.0000, 0, 0.9000, -20, 0, 5)
+[node name="Tree0" parent="World" unique_id=2093277429 instance=ExtResource("tree")]
+transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, -20, 0, 5)
 
-[node name="Tree1" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(0.6956, 0, 0.7460, 0, 1.02, 0, -0.7460, 0, 0.6956, -14, 0, 12)
+[node name="Tree1" parent="World" unique_id=489745337 instance=ExtResource("tree")]
+transform = Transform3D(0.6956, 0, 0.746, 0, 1.02, 0, -0.746, 0, 0.6956, -14, 0, 12)
 
-[node name="Tree2" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(-0.0795, 0, 1.1372, 0, 1.1400000000000001, 0, -1.1372, 0, -0.0795, -9, 0, 16)
+[node name="Tree2" parent="World" unique_id=798372360 instance=ExtResource("tree")]
+transform = Transform3D(-0.0795, 0, 1.1372, 0, 1.14, 0, -1.1372, 0, -0.0795, -9, 0, 16)
 
-[node name="Tree3" parent="World" instance=ExtResource("tree")]
+[node name="Tree3" parent="World" unique_id=2109905185 instance=ExtResource("tree")]
 transform = Transform3D(-0.9792, 0, 0.7929, 0, 1.26, 0, -0.7929, 0, -0.9792, -17, 0, 21)
 
-[node name="Tree4" parent="World" instance=ExtResource("tree")]
+[node name="Tree4" parent="World" unique_id=989318358 instance=ExtResource("tree")]
 transform = Transform3D(-0.8912, 0, -0.1253, 0, 0.9, 0, 0.1253, 0, -0.8912, -12, 0, 27)
 
-[node name="Tree5" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(-0.5850, 0, -0.8355, 0, 1.02, 0, 0.8355, 0, -0.5850, -1, 0, 20)
+[node name="Tree5" parent="World" unique_id=1421523454 instance=ExtResource("tree")]
+transform = Transform3D(-0.585, 0, -0.8355, 0, 1.02, 0, 0.8355, 0, -0.585, -1, 0, 20)
 
-[node name="Tree6" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(0.2370, 0, -1.1151, 0, 1.1400000000000001, 0, 1.1151, 0, 0.2370, 2, 0, 10)
+[node name="Tree6" parent="World" unique_id=666732822 instance=ExtResource("tree")]
+transform = Transform3D(0.237, 0, -1.1151, 0, 1.14, 0, 1.1151, 0, 0.237, 2, 0, 10)
 
-[node name="Tree7" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(1.0800, 0, -0.6489, 0, 1.26, 0, 0.6489, 0, 1.0800, 6, 0, 21)
+[node name="Tree7" parent="World" unique_id=951051031 instance=ExtResource("tree")]
+transform = Transform3D(1.08, 0, -0.6489, 0, 1.26, 0, 0.6489, 0, 1.08, 6, 0, 21)
 
-[node name="Tree8" parent="World" instance=ExtResource("tree")]
+[node name="Tree8" parent="World" unique_id=1334548049 instance=ExtResource("tree")]
 transform = Transform3D(0.8651, 0, 0.2481, 0, 0.9, 0, -0.2481, 0, 0.8651, 12, 0, 17)
 
-[node name="Tree9" parent="World" instance=ExtResource("tree")]
+[node name="Tree9" parent="World" unique_id=1677564976 instance=ExtResource("tree")]
 transform = Transform3D(0.4631, 0, 0.9088, 0, 1.02, 0, -0.9088, 0, 0.4631, 20, 0, 19)
 
-[node name="Tree10" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(-0.3899, 0, 1.0712, 0, 1.1400000000000001, 0, -1.0712, 0, -0.3899, 8, 0, 28)
+[node name="Tree10" parent="World" unique_id=939055920 instance=ExtResource("tree")]
+transform = Transform3D(-0.3899, 0, 1.0712, 0, 1.14, 0, -1.0712, 0, -0.3899, 8, 0, 28)
 
-[node name="Tree11" parent="World" instance=ExtResource("tree")]
+[node name="Tree11" parent="World" unique_id=1562014150 instance=ExtResource("tree")]
 transform = Transform3D(-1.1598, 0, 0.4923, 0, 1.26, 0, -0.4923, 0, -1.1598, -21, 0, 29)
 
-[node name="Tree12" parent="World" instance=ExtResource("tree")]
+[node name="Tree12" parent="World" unique_id=634703207 instance=ExtResource("tree")]
 transform = Transform3D(-0.8222, 0, -0.3661, 0, 0.9, 0, 0.3661, 0, -0.8222, 4, 0, 26)
 
-[node name="Tree13" parent="World" instance=ExtResource("tree")]
+[node name="Tree13" parent="World" unique_id=1562213142 instance=ExtResource("tree")]
 transform = Transform3D(-0.3321, 0, -0.9644, 0, 1.02, 0, 0.9644, 0, -0.3321, 20, 0, 29)
 
-[node name="Tree14" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(0.5352, 0, -1.0066, 0, 1.1400000000000001, 0, 1.0066, 0, 0.5352, -2, 0, 12)
+[node name="Tree14" parent="World" unique_id=1513791797 instance=ExtResource("tree")]
+transform = Transform3D(0.5352, 0, -1.0066, 0, 1.14, 0, 1.0066, 0, 0.5352, -2, 0, 12)
 
-[node name="Tree15" parent="World" instance=ExtResource("tree")]
+[node name="Tree15" parent="World" unique_id=1072306886 instance=ExtResource("tree")]
 transform = Transform3D(1.2171, 0, -0.3261, 0, 1.26, 0, 0.3261, 0, 1.2171, -24, 0, 33)
 
-[node name="Tree16" parent="World" instance=ExtResource("tree")]
+[node name="Tree16" parent="World" unique_id=1786820282 instance=ExtResource("tree")]
 transform = Transform3D(0.7632, 0, 0.4769, 0, 0.9, 0, -0.4769, 0, 0.7632, -21, 0, 34)
 
-[node name="Tree17" parent="World" instance=ExtResource("tree")]
+[node name="Tree17" parent="World" unique_id=47955957 instance=ExtResource("tree")]
 transform = Transform3D(0.1946, 0, 1.0013, 0, 1.02, 0, -1.0013, 0, 0.1946, -18, 0, 33)
 
-[node name="Tree18" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(-0.6701, 0, 0.9223, 0, 1.1400000000000001, 0, -0.9223, 0, -0.6701, -15, 0, 34)
+[node name="Tree18" parent="World" unique_id=2058974225 instance=ExtResource("tree")]
+transform = Transform3D(-0.6701, 0, 0.9223, 0, 1.14, 0, -0.9223, 0, -0.6701, -15, 0, 34)
 
-[node name="Tree19" parent="World" instance=ExtResource("tree")]
+[node name="Tree19" parent="World" unique_id=36285547 instance=ExtResource("tree")]
 transform = Transform3D(-1.2506, 0, 0.1536, 0, 1.26, 0, -0.1536, 0, -1.2506, -12, 0, 33)
 
-[node name="Tree20" parent="World" instance=ExtResource("tree")]
+[node name="Tree20" parent="World" unique_id=1681047294 instance=ExtResource("tree")]
 transform = Transform3D(-0.6894, 0, -0.5785, 0, 0.9, 0, 0.5785, 0, -0.6894, -9, 0, 34)
 
-[node name="Tree21" parent="World" instance=ExtResource("tree")]
+[node name="Tree21" parent="World" unique_id=425460301 instance=ExtResource("tree")]
 transform = Transform3D(-0.0534, 0, -1.0186, 0, 1.02, 0, 1.0186, 0, -0.0534, -6, 0, 33)
 
-[node name="Tree22" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(0.7919, 0, -0.8200, 0, 1.1400000000000001, 0, 0.8200, 0, 0.7919, -3, 0, 34)
+[node name="Tree22" parent="World" unique_id=788120454 instance=ExtResource("tree")]
+transform = Transform3D(0.7919, 0, -0.82, 0, 1.14, 0, 0.82, 0, 0.7919, -3, 0, 34)
 
-[node name="Tree23" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(1.2598, 0, 0.0220, 0, 1.26, 0, -0.0220, 0, 1.2598, 0, 0, 33)
+[node name="Tree23" parent="World" unique_id=471292551 instance=ExtResource("tree")]
+transform = Transform3D(1.2598, 0, 0.022, 0, 1.26, 0, -0.022, 0, 1.2598, 0, 0, 33)
 
-[node name="Tree24" parent="World" instance=ExtResource("tree")]
+[node name="Tree24" parent="World" unique_id=946150780 instance=ExtResource("tree")]
 transform = Transform3D(0.6022, 0, 0.6688, 0, 0.9, 0, -0.6688, 0, 0.6022, 3, 0, 34)
 
-[node name="Tree25" parent="World" instance=ExtResource("tree")]
+[node name="Tree25" parent="World" unique_id=901685076 instance=ExtResource("tree")]
 transform = Transform3D(-0.0889, 0, 1.0161, 0, 1.02, 0, -1.0161, 0, -0.0889, 6, 0, 33)
 
-[node name="Tree26" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(-0.8983, 0, 0.7019, 0, 1.1400000000000001, 0, -0.7019, 0, -0.8983, 9, 0, 34)
+[node name="Tree26" parent="World" unique_id=1691987377 instance=ExtResource("tree")]
+transform = Transform3D(-0.8983, 0, 0.7019, 0, 1.14, 0, -0.7019, 0, -0.8983, 9, 0, 34)
 
-[node name="Tree27" parent="World" instance=ExtResource("tree")]
+[node name="Tree27" parent="World" unique_id=1603146797 instance=ExtResource("tree")]
 transform = Transform3D(-1.2445, 0, -0.1971, 0, 1.26, 0, 0.1971, 0, -1.2445, 12, 0, 33)
 
-[node name="Tree28" parent="World" instance=ExtResource("tree")]
+[node name="Tree28" parent="World" unique_id=638516961 instance=ExtResource("tree")]
 transform = Transform3D(-0.5033, 0, -0.7461, 0, 0.9, 0, 0.7461, 0, -0.5033, 15, 0, 34)
 
-[node name="Tree29" parent="World" instance=ExtResource("tree")]
+[node name="Tree29" parent="World" unique_id=1447362397 instance=ExtResource("tree")]
 transform = Transform3D(0.2295, 0, -0.9939, 0, 1.02, 0, 0.9939, 0, 0.2295, 18, 0, 33)
 
-[node name="Tree30" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(0.9873, 0, -0.5700, 0, 1.1400000000000001, 0, 0.5700, 0, 0.9873, 21, 0, 34)
+[node name="Tree30" parent="World" unique_id=721713880 instance=ExtResource("tree")]
+transform = Transform3D(0.9873, 0, -0.57, 0, 1.14, 0, 0.57, 0, 0.9873, 21, 0, 34)
 
-[node name="Tree31" parent="World" instance=ExtResource("tree")]
+[node name="Tree31" parent="World" unique_id=473550513 instance=ExtResource("tree")]
 transform = Transform3D(1.2049, 0, 0.3684, 0, 1.26, 0, -0.3684, 0, 1.2049, 24, 0, 33)
 
-[node name="Tree32" parent="World" instance=ExtResource("tree")]
+[node name="Tree32" parent="World" unique_id=1831290526 instance=ExtResource("tree")]
 transform = Transform3D(0.3945, 0, 0.8089, 0, 0.9, 0, -0.8089, 0, 0.3945, -24, 0, 4)
 
-[node name="Tree33" parent="World" instance=ExtResource("tree")]
+[node name="Tree33" parent="World" unique_id=500806814 instance=ExtResource("tree")]
 transform = Transform3D(-0.3655, 0, 0.9523, 0, 1.02, 0, -0.9523, 0, -0.3655, -25, 0, 7)
 
-[node name="Tree34" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(-1.0570, 0, 0.4271, 0, 1.1400000000000001, 0, -0.4271, 0, -1.0570, -24, 0, 10)
+[node name="Tree34" parent="World" unique_id=843960659 instance=ExtResource("tree")]
+transform = Transform3D(-1.057, 0, 0.4271, 0, 1.14, 0, -0.4271, 0, -1.057, -24, 0, 10)
 
-[node name="Tree35" parent="World" instance=ExtResource("tree")]
+[node name="Tree35" parent="World" unique_id=845541056 instance=ExtResource("tree")]
 transform = Transform3D(-1.1419, 0, -0.5325, 0, 1.26, 0, 0.5325, 0, -1.1419, -25, 0, 13)
 
-[node name="Tree36" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(-0.2781, 0, -0.8560, 0, 0.9, 0, 0.8560, 0, -0.2781, -24, 0, 16)
+[node name="Tree36" parent="World" unique_id=1204685196 instance=ExtResource("tree")]
+transform = Transform3D(-0.2781, 0, -0.856, 0, 0.9, 0, 0.856, 0, -0.2781, -24, 0, 16)
 
-[node name="Tree37" parent="World" instance=ExtResource("tree")]
+[node name="Tree37" parent="World" unique_id=1543840605 instance=ExtResource("tree")]
 transform = Transform3D(0.4945, 0, -0.8921, 0, 1.02, 0, 0.8921, 0, 0.4945, -25, 0, 19)
 
-[node name="Tree38" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(1.1061, 0, -0.2758, 0, 1.1400000000000001, 0, 0.2758, 0, 1.1061, -24, 0, 22)
+[node name="Tree38" parent="World" unique_id=361793929 instance=ExtResource("tree")]
+transform = Transform3D(1.1061, 0, -0.2758, 0, 1.14, 0, 0.2758, 0, 1.1061, -24, 0, 22)
 
-[node name="Tree39" parent="World" instance=ExtResource("tree")]
+[node name="Tree39" parent="World" unique_id=1984839972 instance=ExtResource("tree")]
 transform = Transform3D(1.0567, 0, 0.6862, 0, 1.26, 0, -0.6862, 0, 1.0567, -25, 0, 25)
 
-[node name="Tree40" parent="World" instance=ExtResource("tree")]
+[node name="Tree40" parent="World" unique_id=1182958483 instance=ExtResource("tree")]
 transform = Transform3D(0.1563, 0, 0.8863, 0, 0.9, 0, -0.8863, 0, 0.1563, -24, 0, 28)
 
-[node name="Tree41" parent="World" instance=ExtResource("tree")]
+[node name="Tree41" parent="World" unique_id=1757498162 instance=ExtResource("tree")]
 transform = Transform3D(-0.6139, 0, 0.8146, 0, 1.02, 0, -0.8146, 0, -0.6139, -25, 0, 31)
 
-[node name="Tree42" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(-1.1338, 0, 0.1192, 0, 1.1400000000000001, 0, -0.1192, 0, -1.1338, 24, 0, 4)
+[node name="Tree42" parent="World" unique_id=1689400991 instance=ExtResource("tree")]
+transform = Transform3D(-1.1338, 0, 0.1192, 0, 1.14, 0, -0.1192, 0, -1.1338, 24, 0, 4)
 
-[node name="Tree43" parent="World" instance=ExtResource("tree")]
+[node name="Tree43" parent="World" unique_id=65569189 instance=ExtResource("tree")]
 transform = Transform3D(-0.9509, 0, -0.8266, 0, 1.26, 0, 0.8266, 0, -0.9509, 25, 0, 7)
 
-[node name="Tree44" parent="World" instance=ExtResource("tree")]
+[node name="Tree44" parent="World" unique_id=357999282 instance=ExtResource("tree")]
 transform = Transform3D(-0.0314, 0, -0.8995, 0, 0.9, 0, 0.8995, 0, -0.0314, 24, 0, 10)
 
-[node name="Tree45" parent="World" instance=ExtResource("tree")]
+[node name="Tree45" parent="World" unique_id=384530011 instance=ExtResource("tree")]
 transform = Transform3D(0.7212, 0, -0.7212, 0, 1.02, 0, 0.7212, 0, 0.7212, 25, 0, 13)
 
-[node name="Tree46" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(1.1393, 0, 0.0398, 0, 1.1400000000000001, 0, -0.0398, 0, 1.1393, 24, 0, 16)
+[node name="Tree46" parent="World" unique_id=1237835963 instance=ExtResource("tree")]
+transform = Transform3D(1.1393, 0, 0.0398, 0, 1.14, 0, -0.0398, 0, 1.1393, 24, 0, 16)
 
-[node name="Tree47" parent="World" instance=ExtResource("tree")]
+[node name="Tree47" parent="World" unique_id=880553779 instance=ExtResource("tree")]
 transform = Transform3D(0.8266, 0, 0.9509, 0, 1.26, 0, -0.9509, 0, 0.8266, 25, 0, 19)
 
-[node name="Tree48" parent="World" instance=ExtResource("tree")]
+[node name="Tree48" parent="World" unique_id=83939890 instance=ExtResource("tree")]
 transform = Transform3D(-0.0941, 0, 0.8951, 0, 0.9, 0, -0.8951, 0, -0.0941, 24, 0, 22)
 
-[node name="Tree49" parent="World" instance=ExtResource("tree")]
+[node name="Tree49" parent="World" unique_id=378913247 instance=ExtResource("tree")]
 transform = Transform3D(-0.8146, 0, 0.6139, 0, 1.02, 0, -0.6139, 0, -0.8146, 25, 0, 25)
 
-[node name="Tree50" parent="World" instance=ExtResource("tree")]
-transform = Transform3D(-1.1227, 0, -0.1980, 0, 1.1400000000000001, 0, 0.1980, 0, -1.1227, 24, 0, 28)
+[node name="Tree50" parent="World" unique_id=1580739711 instance=ExtResource("tree")]
+transform = Transform3D(-1.1227, 0, -0.198, 0, 1.14, 0, 0.198, 0, -1.1227, 24, 0, 28)
 
-[node name="Tree51" parent="World" instance=ExtResource("tree")]
+[node name="Tree51" parent="World" unique_id=1817507389 instance=ExtResource("tree")]
 transform = Transform3D(-0.6862, 0, -1.0567, 0, 1.26, 0, 1.0567, 0, -0.6862, 25, 0, 31)
 
-[node name="Bounds" type="StaticBody3D" parent="."]
-collision_layer = 1
+[node name="DungeonFloor" type="CSGBox3D" parent="World" unique_id=324939410]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, -75)
+use_collision = true
+size = Vector3(22, 1, 22)
+material = SubResource("dark")
 
-[node name="Shape0" type="CollisionShape3D" parent="Bounds"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+[node name="DungeonVoid" type="CSGBox3D" parent="World" unique_id=1457662548]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.7, -83.5)
+use_collision = true
+size = Vector3(90, 1, 63)
+material = SubResource("void")
+
+[node name="DungeonNorth" type="CSGBox3D" parent="World" unique_id=652284223]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -84.375)
+use_collision = true
+size = Vector3(20, 3, 0.75)
+material = SubResource("stone")
+
+[node name="DungeonSouth" type="CSGBox3D" parent="World" unique_id=2081824187]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, -65.625)
+use_collision = true
+size = Vector3(20, 3, 0.75)
+material = SubResource("stone")
+
+[node name="DungeonWest" type="CSGBox3D" parent="World" unique_id=1995861375]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.375, 1.5, -75)
+use_collision = true
+size = Vector3(0.75, 3, 19.5)
+material = SubResource("stone")
+
+[node name="DungeonEast" type="CSGBox3D" parent="World" unique_id=29749564]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.375, 1.5, -75)
+use_collision = true
+size = Vector3(0.75, 3, 19.5)
+material = SubResource("stone")
+
+[node name="ClerkDesk" type="CSGBox3D" parent="World" unique_id=171266558]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, -80.8)
+use_collision = true
+size = Vector3(3, 1, 0.8)
+material = SubResource("wood")
+
+[node name="Bar0" type="CSGCylinder3D" parent="World" unique_id=448109583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.5, 1.5, -79.5)
+use_collision = true
+radius = 0.06
+height = 3.0
+sides = 12
+material = SubResource("iron")
+
+[node name="Bar1" type="CSGCylinder3D" parent="World" unique_id=965136229]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.25, 1.5, -79.5)
+use_collision = true
+radius = 0.06
+height = 3.0
+sides = 12
+material = SubResource("iron")
+
+[node name="Bar2" type="CSGCylinder3D" parent="World" unique_id=616088983]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 1.5, -79.5)
+use_collision = true
+radius = 0.06
+height = 3.0
+sides = 12
+material = SubResource("iron")
+
+[node name="Bar3" type="CSGCylinder3D" parent="World" unique_id=1465089775]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.75, 1.5, -79.5)
+use_collision = true
+radius = 0.06
+height = 3.0
+sides = 12
+material = SubResource("iron")
+
+[node name="Bar4" type="CSGCylinder3D" parent="World" unique_id=86828388]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 1.5, -79.5)
+use_collision = true
+radius = 0.06
+height = 3.0
+sides = 12
+material = SubResource("iron")
+
+[node name="Bar5" type="CSGCylinder3D" parent="World" unique_id=1965852094]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.25, 1.5, -79.5)
+use_collision = true
+radius = 0.06
+height = 3.0
+sides = 12
+material = SubResource("iron")
+
+[node name="Bar6" type="CSGCylinder3D" parent="World" unique_id=1509467836]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 1.5, -79.5)
+use_collision = true
+radius = 0.06
+height = 3.0
+sides = 12
+material = SubResource("iron")
+
+[node name="Bar7" type="CSGCylinder3D" parent="World" unique_id=84391557]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.75, 1.5, -79.5)
+use_collision = true
+radius = 0.06
+height = 3.0
+sides = 12
+material = SubResource("iron")
+
+[node name="Bar8" type="CSGCylinder3D" parent="World" unique_id=730964260]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.5, 1.5, -79.5)
+use_collision = true
+radius = 0.06
+height = 3.0
+sides = 12
+material = SubResource("iron")
+
+[node name="Bounds" type="StaticBody3D" parent="." unique_id=401067119]
+
+[node name="Shape0" type="CollisionShape3D" parent="Bounds" unique_id=976961973]
 shape = SubResource("bound0")
 
-[node name="Shape1" type="CollisionShape3D" parent="Bounds"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+[node name="Shape1" type="CollisionShape3D" parent="Bounds" unique_id=466407928]
 shape = SubResource("bound1")
 
-[node name="Shape2" type="CollisionShape3D" parent="Bounds"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+[node name="Shape2" type="CollisionShape3D" parent="Bounds" unique_id=1894931313]
 shape = SubResource("bound2")
 
-[node name="Cauldron" type="Node3D" parent="." groups=["interactable", "stations"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -17, 0, -27)
+[node name="Cauldron" type="Node3D" parent="." unique_id=556243437 groups=["interactable", "stations"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -17, 0, -27)
 script = ExtResource("cauldron")
 
-[node name="Pot" type="CSGSphere3D" parent="Cauldron"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.6, 0)
+[node name="Pot" type="CSGSphere3D" parent="Cauldron" unique_id=1905355186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 use_collision = true
 radius = 0.75
 material = SubResource("iron")
 
-[node name="Brew" type="CSGCylinder3D" parent="Cauldron"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 1.2, 0)
-radius = 0.5
+[node name="Brew" type="CSGCylinder3D" parent="Cauldron" unique_id=233606346]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 height = 0.12
 sides = 16
 material = SubResource("brew")
 
-[node name="Model" type="Node3D" parent="Cauldron" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+[node name="Model" type="Node3D" parent="Cauldron" unique_id=1329730592 node_paths=PackedStringArray("placeholders")]
 script = ExtResource("slot")
 key = "cauldron"
 size = Vector3(1.5, 1.35, 1.5)
 placeholders = [NodePath("../Pot"), NodePath("../Brew")]
 
-[node name="Glow" type="OmniLight3D" parent="Cauldron"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 2.2, 0)
+[node name="Glow" type="OmniLight3D" parent="Cauldron" unique_id=1976011024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
 light_color = Color(0.4, 1, 0.5, 1)
-light_energy = 3
-omni_range = 7
+light_energy = 3.0
+omni_range = 7.0
 
-[node name="Buyer" type="Node3D" parent="." groups=["interactable"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 16, 0, 22.5)
+[node name="Buyer" type="Node3D" parent="." unique_id=87584494 groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 22.5)
 script = ExtResource("buyer")
 
-[node name="Body" type="CSGCylinder3D" parent="Buyer"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.65, 0)
+[node name="Body" type="CSGCylinder3D" parent="Buyer" unique_id=86658865]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 radius = 0.4
 height = 1.3
 material = SubResource("red")
 
-[node name="Head" type="CSGSphere3D" parent="Buyer"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 1.45, 0)
+[node name="Head" type="CSGSphere3D" parent="Buyer" unique_id=833946033]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 radius = 0.24
 material = SubResource("skin")
 
-[node name="Model" type="Node3D" parent="Buyer" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+[node name="Model" type="Node3D" parent="Buyer" unique_id=1413832331 node_paths=PackedStringArray("placeholders")]
 script = ExtResource("slot")
 key = "buyer"
 size = Vector3(1, 1.8, 1)
 placeholders = [NodePath("../Body"), NodePath("../Head")]
 
-[node name="Sign" type="Label3D" parent="Buyer"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 2.4, 0)
+[node name="Sign" type="Label3D" parent="Buyer" unique_id=1648168487]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
 billboard = 1
 text = "Buyer"
 font_size = 64
 outline_size = 16
 
-[node name="Lantern" type="OmniLight3D" parent="Buyer"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 1, 2, 0)
+[node name="Lantern" type="OmniLight3D" parent="Buyer" unique_id=752186315]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 2, 0)
 light_color = Color(1, 0.7, 0.35, 1)
-light_energy = 3
-omni_range = 8
+light_energy = 3.0
+omni_range = 8.0
 
-[node name="Torches" type="Node3D" parent="."]
+[node name="Torches" type="Node3D" parent="." unique_id=287103666]
 
-[node name="Flame0" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.6, 2.3, 1.6)
+[node name="Flame0" type="CSGSphere3D" parent="Torches" unique_id=1571307440]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 2.3, 1.6)
 radius = 0.16
 material = SubResource("fire")
 
-[node name="Light0" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -7.6, 2.6, 1.6)
+[node name="Light0" type="OmniLight3D" parent="Torches" unique_id=1681519660]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.6, 2.6, 1.6)
 light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 8
+light_energy = 3.0
+omni_range = 8.0
 
-[node name="Flame1" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -2.4, 2.3, 1.6)
+[node name="Flame1" type="CSGSphere3D" parent="Torches" unique_id=1352575393]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.3, 1.6)
 radius = 0.16
 material = SubResource("fire")
 
-[node name="Light1" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -2.4, 2.6, 1.6)
+[node name="Light1" type="OmniLight3D" parent="Torches" unique_id=155336371]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 2.6, 1.6)
 light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 8
+light_energy = 3.0
+omni_range = 8.0
 
-[node name="Flame2" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 12.4, 2.3, -1.3)
+[node name="Flame2" type="CSGSphere3D" parent="Torches" unique_id=2026311934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 2.3, -1.3)
 radius = 0.16
 material = SubResource("fire")
 
-[node name="Light2" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 12.4, 2.6, -1.3)
+[node name="Light2" type="OmniLight3D" parent="Torches" unique_id=1127607332]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 2.6, -1.3)
 light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 8
+light_energy = 3.0
+omni_range = 8.0
 
-[node name="Flame3" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -11.6, 2.3, -24)
+[node name="Flame3" type="CSGSphere3D" parent="Torches" unique_id=810244280]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.889117, 2.3, -24)
 radius = 0.16
 material = SubResource("fire")
 
-[node name="Light3" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -11.6, 2.6, -24)
+[node name="Light3" type="OmniLight3D" parent="Torches" unique_id=1144146550]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.6, 2.6, -24)
 light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 8
+light_energy = 3.0
+omni_range = 8.0
 
-[node name="Flame4" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.5, 2.3, -23.4)
+[node name="Flame4" type="CSGSphere3D" parent="Torches" unique_id=255982380]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 2.3, -23.90851)
 radius = 0.16
 material = SubResource("fire")
 
-[node name="Light4" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6.5, 2.6, -23.4)
+[node name="Light4" type="OmniLight3D" parent="Torches" unique_id=438566852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 2.6, -23.4)
 light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 8
+light_energy = 3.0
+omni_range = 8.0
 
-[node name="Flame5" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 6.5, 2.3, -23.4)
+[node name="Flame5" type="CSGSphere3D" parent="Torches" unique_id=2089574601]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.3, -23.90851)
 radius = 0.16
 material = SubResource("fire")
 
-[node name="Light5" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 6.5, 2.6, -23.4)
+[node name="Light5" type="OmniLight3D" parent="Torches" unique_id=1255902234]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.5, 2.6, -23.4)
 light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 8
+light_energy = 3.0
+omni_range = 8.0
 
-[node name="Flame6" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -12.6, 2.3, -28.5)
+[node name="Flame6" type="CSGSphere3D" parent="Torches" unique_id=2131877651]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 2.3, -28.5)
 radius = 0.16
 material = SubResource("fire")
 
-[node name="Light6" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -12.6, 2.6, -28.5)
+[node name="Light6" type="OmniLight3D" parent="Torches" unique_id=373577707]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.6, 2.6, -28.5)
 light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 8
+light_energy = 3.0
+omni_range = 8.0
 
-[node name="Plants" type="Node3D" parent="."]
+[node name="DungeonFill" type="OmniLight3D" parent="Torches" unique_id=1198183006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6, -73)
+light_color = Color(0.8, 0.8, 1, 1)
+light_energy = 4.0
+omni_range = 16.0
 
-[node name="Frostcap0" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -16, 0, 8)
-ingredient = "frostcap"
+[node name="DungeonFlame0" type="CSGSphere3D" parent="Torches" unique_id=1313379421]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2.3, -67)
+radius = 0.16
+material = SubResource("fire")
 
-[node name="Frostcap1" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -12, 0, 20)
-ingredient = "frostcap"
+[node name="DungeonLight0" type="OmniLight3D" parent="Torches" unique_id=160875741]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 2.6, -67)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 3.0
+omni_range = 9.0
 
-[node name="Frostcap2" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 4, 0, 16)
-ingredient = "frostcap"
+[node name="DungeonFlame1" type="CSGSphere3D" parent="Torches" unique_id=1178745324]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.3, -67)
+radius = 0.16
+material = SubResource("fire")
 
-[node name="Nightshade0" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -18, 0, 16)
+[node name="DungeonLight1" type="OmniLight3D" parent="Torches" unique_id=528927170]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.6, -67)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 3.0
+omni_range = 9.0
+
+[node name="DungeonFlame2" type="CSGSphere3D" parent="Torches" unique_id=2076621228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.3, -78)
+radius = 0.16
+material = SubResource("fire")
+
+[node name="DungeonLight2" type="OmniLight3D" parent="Torches" unique_id=1705411024]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 2.6, -78)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 3.0
+omni_range = 9.0
+
+[node name="DungeonFlame3" type="CSGSphere3D" parent="Torches" unique_id=304106525]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.3, -83.3)
+radius = 0.16
+material = SubResource("fire")
+
+[node name="DungeonLight3" type="OmniLight3D" parent="Torches" unique_id=1321621463]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 2.6, -83.3)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 3.0
+omni_range = 9.0
+
+[node name="DungeonFlame4" type="CSGSphere3D" parent="Torches" unique_id=1002594052]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.3, -83.3)
+radius = 0.16
+material = SubResource("fire")
+
+[node name="DungeonLight4" type="OmniLight3D" parent="Torches" unique_id=1572174193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3, 2.6, -83.3)
+light_color = Color(1, 0.6, 0.25, 1)
+light_energy = 3.0
+omni_range = 9.0
+
+[node name="Plants" type="Node3D" parent="." unique_id=1515574230]
+
+[node name="Frostcap0" parent="Plants" unique_id=1489488005 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16, 0, 8)
+
+[node name="Frostcap1" parent="Plants" unique_id=588411245 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12, 0, 20)
+
+[node name="Frostcap2" parent="Plants" unique_id=986682947 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 0, 16)
+
+[node name="Nightshade0" parent="Plants" unique_id=1726584457 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18, 0, 16)
 ingredient = "nightshade"
 
-[node name="Nightshade1" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6, 0, 24)
+[node name="Nightshade1" parent="Plants" unique_id=2141749255 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 24)
 ingredient = "nightshade"
 
-[node name="Nightshade2" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 10, 0, 12)
+[node name="Nightshade2" parent="Plants" unique_id=1815056080 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, 12)
 ingredient = "nightshade"
 
-[node name="Emberroot0" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -19, 0, 25)
+[node name="Emberroot0" parent="Plants" unique_id=731422228 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 25)
 ingredient = "emberroot"
 
-[node name="Emberroot1" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 29)
+[node name="Emberroot1" parent="Plants" unique_id=733853349 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 29)
 ingredient = "emberroot"
 
-[node name="Emberroot2" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 20, 0, 14)
+[node name="Emberroot2" parent="Plants" unique_id=41546027 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 0, 14)
 ingredient = "emberroot"
 
-[node name="Guards" type="Node3D" parent="."]
+[node name="Wood0" parent="Plants" unique_id=265858937 instance=ExtResource("wood")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 0, 11.5)
 
-[node name="GateGuard" parent="Guards" instance=ExtResource("guard")]
+[node name="Wood1" parent="Plants" unique_id=762188322 instance=ExtResource("wood")]
+transform = Transform3D(0.6428, 0, 0.766, 0, 1, 0, -0.766, 0, 0.6428, 9, 0, 24.5)
+
+[node name="Wood2" parent="Plants" unique_id=519832696 instance=ExtResource("wood")]
+transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, 15, 0, 11)
+
+[node name="Yarrow0" parent="Plants" unique_id=148670869 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -70)
+ingredient = "yarrow"
+regrow_time = 8.0
+
+[node name="Yarrow1" parent="Plants" unique_id=137035052 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0, -72)
+ingredient = "yarrow"
+regrow_time = 8.0
+
+[node name="Yarrow2" parent="Plants" unique_id=161910049 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -74)
+ingredient = "yarrow"
+regrow_time = 8.0
+
+[node name="Silverleaf0" parent="Plants" unique_id=499906432 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -69)
+ingredient = "silverleaf"
+regrow_time = 8.0
+
+[node name="Silverleaf1" parent="Plants" unique_id=793049887 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8, 0, -71)
+ingredient = "silverleaf"
+regrow_time = 8.0
+
+[node name="Silverleaf2" parent="Plants" unique_id=756238058 instance=ExtResource("plant")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -73)
+ingredient = "silverleaf"
+regrow_time = 8.0
+
+[node name="Guards" type="Node3D" parent="." unique_id=605807807]
+
+[node name="GateGuard" parent="Guards" unique_id=1698663105 instance=ExtResource("guard")]
 transform = Transform3D(-0.0872, 0, 0.9962, 0, 1, 0, -0.9962, 0, -0.0872, -1.5, 0, 2.6)
 
-[node name="PosternGuard" parent="Guards" instance=ExtResource("guard")]
-transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, 10, 0, 4)
+[node name="PosternGuard" parent="Guards" unique_id=1492791890 instance=ExtResource("guard")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 10, 0, 4)
 patrol = PackedVector3Array(9, 0, 4.5, 20, 0, 4.5)
 
-[node name="YardGuard" parent="Guards" instance=ExtResource("guard")]
-transform = Transform3D(0.0000, 0, -1.0000, 0, 1, 0, 1.0000, 0, 0.0000, -9, 0, -5)
+[node name="YardGuard" parent="Guards" unique_id=1942265634 instance=ExtResource("guard")]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -9, 0, -5)
 patrol = PackedVector3Array(-9, 0, -4.5, 10, 0, -4.5, 10, 0, -18.5, -9, 0, -18.5)
 
-[node name="EastGuard" parent="Guards" instance=ExtResource("guard")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 18, 0, -4)
+[node name="EastGuard" parent="Guards" unique_id=1852221090 instance=ExtResource("guard")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18, 0, -4)
 patrol = PackedVector3Array(18, 0, -4, 18, 0, -18)
 
-[node name="CraftingBench" type="Node3D" parent="." groups=["interactable", "stations"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -14.4, 0, -30.3)
+[node name="CraftingBench" type="Node3D" parent="." unique_id=567211590 groups=["interactable", "stations"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.4, 0, -30.3)
 script = ExtResource("bench")
 station_id = "bench"
 verb = "Craft"
 
-[node name="Top" type="CSGBox3D" parent="CraftingBench"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.45, 0)
+[node name="Top" type="CSGBox3D" parent="CraftingBench" unique_id=1015539489]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.45, 0)
 use_collision = true
 size = Vector3(2.2, 0.9, 1)
 material = SubResource("wood")
 
-[node name="Vise" type="CSGBox3D" parent="CraftingBench"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -0.7, 1.02, 0)
+[node name="Vise" type="CSGBox3D" parent="CraftingBench" unique_id=1872838482]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.02, 0)
 size = Vector3(0.35, 0.25, 0.35)
 material = SubResource("iron")
 
-[node name="Snaps" type="CSGSphere3D" parent="CraftingBench"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.5, 1, 0.1)
+[node name="Snaps" type="CSGSphere3D" parent="CraftingBench" unique_id=1686488051]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1, 0.1)
 radius = 0.13
 material = SubResource("fire")
 
-[node name="Model" type="Node3D" parent="CraftingBench" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+[node name="Model" type="Node3D" parent="CraftingBench" unique_id=700368346 node_paths=PackedStringArray("placeholders")]
 script = ExtResource("slot")
 key = "crafting_bench"
 size = Vector3(2.2, 1.2, 1)
 stretch = true
 placeholders = [NodePath("../Top"), NodePath("../Vise"), NodePath("../Snaps")]
 
-[node name="Lamp" type="OmniLight3D" parent="CraftingBench"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 2.2, 0.4)
+[node name="Lamp" type="OmniLight3D" parent="CraftingBench" unique_id=160162864]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0.4)
 light_color = Color(1, 0.75, 0.45, 1)
-light_energy = 2
-omni_range = 5
+light_energy = 2.0
 
-[node name="BrewingRoomArea" type="Node3D" parent="."]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -16.9, 0, -26.9)
+[node name="BrewingRoomArea" type="Node3D" parent="." unique_id=1091345143]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.9, 0, -26.9)
 script = ExtResource("area")
 size = Vector2(8.6, 8.4)
 
-[node name="PlacementSystem" type="Node3D" parent="."]
-script = ExtResource("place")
+[node name="ItemDrops" type="Node3D" parent="." unique_id=2076533152]
+script = ExtResource("drops")
 
-[node name="Spawner" type="MultiplayerSpawner" parent="PlacementSystem"]
+[node name="Spawner" type="MultiplayerSpawner" parent="ItemDrops" unique_id=555333148]
 spawn_path = NodePath("..")
 
-[node name="Wood0" parent="Plants" instance=ExtResource("wood")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -9, 0, 11.5)
-ingredient = "wood"
+[node name="PlacementSystem" type="Node3D" parent="." unique_id=906804250]
+script = ExtResource("place")
 
-[node name="Wood1" parent="Plants" instance=ExtResource("wood")]
-transform = Transform3D(0.6428, 0, 0.7660, 0, 1, 0, -0.7660, 0, 0.6428, 9, 0, 24.5)
-ingredient = "wood"
+[node name="Spawner" type="MultiplayerSpawner" parent="PlacementSystem" unique_id=344396323]
+spawn_path = NodePath("..")
 
-[node name="Wood2" parent="Plants" instance=ExtResource("wood")]
-transform = Transform3D(-0.1736, 0, 0.9848, 0, 1, 0, -0.9848, 0, -0.1736, 15, 0, 11)
-ingredient = "wood"
+[node name="Civilians" type="Node3D" parent="." unique_id=963704459]
 
-[node name="Civilians" type="Node3D" parent="."]
-
-[node name="Washer" parent="Civilians" instance=ExtResource("civilian")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -14, 0, -9)
+[node name="Washer" parent="Civilians" unique_id=1119770357 instance=ExtResource("civilian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14, 0, -9)
 patrol = PackedVector3Array(-14, 0, -9, -3, 0, -12, -10, 0, -20)
 
-[node name="Stablehand" parent="Civilians" instance=ExtResource("civilian")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 10, 0, -19)
+[node name="Stablehand" parent="Civilians" unique_id=688252089 instance=ExtResource("civilian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10, 0, -19)
 patrol = PackedVector3Array(10, 0, -19, 14.5, 0, -11, 3.5, 0, -10)
 
-[node name="Woodcutter" parent="Civilians" instance=ExtResource("civilian")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -5, 0, 12)
+[node name="Woodcutter" parent="Civilians" unique_id=493883886 instance=ExtResource("civilian")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 12)
 patrol = PackedVector3Array(-5, 0, 12, 5, 0, 23, -8, 0, 29)
 
-[node name="Players" type="Node3D" parent="."]
+[node name="Players" type="Node3D" parent="." unique_id=352650618]
 
-[node name="PlayerSpawner" type="MultiplayerSpawner" parent="."]
+[node name="PlayerSpawner" type="MultiplayerSpawner" parent="." unique_id=184086766]
 spawn_path = NodePath("../Players")
 
-[node name="DungeonFloor" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.0, -0.5, -75.0)
-use_collision = true
-size = Vector3(22, 1, 22)
-material = SubResource("dark")
-
-[node name="DungeonVoid" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.0, -0.7, -83.5)
-use_collision = true
-size = Vector3(90, 1, 63)
-material = SubResource("void")
-
-[node name="DungeonFill" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 6, -73)
-light_color = Color(0.8, 0.8, 1, 1)
-light_energy = 4
-omni_range = 16
-
-[node name="DungeonNorth" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.0, 1.5, -84.375)
-use_collision = true
-size = Vector3(20, 3, 0.75)
-material = SubResource("stone")
-
-[node name="DungeonSouth" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.0, 1.5, -65.625)
-use_collision = true
-size = Vector3(20, 3, 0.75)
-material = SubResource("stone")
-
-[node name="DungeonWest" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -10.375, 1.5, -75.0)
-use_collision = true
-size = Vector3(0.75, 3, 19.5)
-material = SubResource("stone")
-
-[node name="DungeonEast" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 10.375, 1.5, -75.0)
-use_collision = true
-size = Vector3(0.75, 3, 19.5)
-material = SubResource("stone")
-
-[node name="ClerkDesk" type="CSGBox3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.0, 0.5, -80.80000000000001)
-use_collision = true
-size = Vector3(3, 1, 0.8)
-material = SubResource("wood")
-
-[node name="Bar0" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 3.5, 1.5, -79.5)
-use_collision = true
-radius = 0.06
-height = 3
-sides = 12
-material = SubResource("iron")
-
-[node name="Bar1" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 4.25, 1.5, -79.5)
-use_collision = true
-radius = 0.06
-height = 3
-sides = 12
-material = SubResource("iron")
-
-[node name="Bar2" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 5.0, 1.5, -79.5)
-use_collision = true
-radius = 0.06
-height = 3
-sides = 12
-material = SubResource("iron")
-
-[node name="Bar3" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 5.75, 1.5, -79.5)
-use_collision = true
-radius = 0.06
-height = 3
-sides = 12
-material = SubResource("iron")
-
-[node name="Bar4" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 6.5, 1.5, -79.5)
-use_collision = true
-radius = 0.06
-height = 3
-sides = 12
-material = SubResource("iron")
-
-[node name="Bar5" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 7.25, 1.5, -79.5)
-use_collision = true
-radius = 0.06
-height = 3
-sides = 12
-material = SubResource("iron")
-
-[node name="Bar6" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 8.0, 1.5, -79.5)
-use_collision = true
-radius = 0.06
-height = 3
-sides = 12
-material = SubResource("iron")
-
-[node name="Bar7" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 8.75, 1.5, -79.5)
-use_collision = true
-radius = 0.06
-height = 3
-sides = 12
-material = SubResource("iron")
-
-[node name="Bar8" type="CSGCylinder3D" parent="World"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 9.5, 1.5, -79.5)
-use_collision = true
-radius = 0.06
-height = 3
-sides = 12
-material = SubResource("iron")
-
-[node name="DungeonCauldron" type="Node3D" parent="." groups=["interactable", "stations"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6, 0, -79)
+[node name="DungeonCauldron" type="Node3D" parent="." unique_id=670494425 groups=["interactable", "stations"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, -79)
 script = ExtResource("cauldron")
 station_id = "dungeon"
 
-[node name="Pot" type="CSGSphere3D" parent="DungeonCauldron"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.6, 0)
+[node name="Pot" type="CSGSphere3D" parent="DungeonCauldron" unique_id=1612333552]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.6, 0)
 use_collision = true
 radius = 0.75
 material = SubResource("iron")
 
-[node name="Brew" type="CSGCylinder3D" parent="DungeonCauldron"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 1.2, 0)
-radius = 0.5
+[node name="Brew" type="CSGCylinder3D" parent="DungeonCauldron" unique_id=1676964211]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0)
 height = 0.12
 sides = 16
 material = SubResource("fire")
 
-[node name="Model" type="Node3D" parent="DungeonCauldron" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+[node name="Model" type="Node3D" parent="DungeonCauldron" unique_id=1007974391 node_paths=PackedStringArray("placeholders")]
 script = ExtResource("slot")
 key = "cauldron"
 size = Vector3(1.5, 1.35, 1.5)
 placeholders = [NodePath("../Pot"), NodePath("../Brew")]
 
-[node name="Glow" type="OmniLight3D" parent="DungeonCauldron"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 2.2, 0)
+[node name="Glow" type="OmniLight3D" parent="DungeonCauldron" unique_id=874325385]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
 light_color = Color(1, 0.7, 0.4, 1)
-light_energy = 3
-omni_range = 8
+light_energy = 3.0
+omni_range = 8.0
 
-[node name="Clerk" type="Node3D" parent="." groups=["interactable"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, -82)
+[node name="Clerk" type="Node3D" parent="." unique_id=142959403 groups=["interactable"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -82)
 script = ExtResource("clerk")
 
-[node name="Body" type="CSGCylinder3D" parent="Clerk"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.65, 0)
+[node name="Body" type="CSGCylinder3D" parent="Clerk" unique_id=616166163]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 radius = 0.4
 height = 1.3
 material = SubResource("iron")
 
-[node name="Head" type="CSGSphere3D" parent="Clerk"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 1.45, 0)
+[node name="Head" type="CSGSphere3D" parent="Clerk" unique_id=1181200542]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.45, 0)
 radius = 0.24
 material = SubResource("skin")
 
-[node name="Model" type="Node3D" parent="Clerk" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+[node name="Model" type="Node3D" parent="Clerk" unique_id=1713379844 node_paths=PackedStringArray("placeholders")]
 script = ExtResource("slot")
 key = "clerk"
 size = Vector3(1, 1.8, 1)
 placeholders = [NodePath("../Body"), NodePath("../Head")]
 
-[node name="Sign" type="Label3D" parent="Clerk"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 2.4, 0)
+[node name="Sign" type="Label3D" parent="Clerk" unique_id=383250001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
 billboard = 1
 text = "King's clerk"
 font_size = 64
 outline_size = 16
 
-[node name="DungeonFlame0" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -9, 2.3, -67)
-radius = 0.16
-material = SubResource("fire")
-
-[node name="DungeonLight0" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -9, 2.6, -67)
-light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 9
-
-[node name="DungeonFlame1" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 9, 2.3, -67)
-radius = 0.16
-material = SubResource("fire")
-
-[node name="DungeonLight1" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 9, 2.6, -67)
-light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 9
-
-[node name="DungeonFlame2" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 9, 2.3, -78)
-radius = 0.16
-material = SubResource("fire")
-
-[node name="DungeonLight2" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 9, 2.6, -78)
-light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 9
-
-[node name="DungeonFlame3" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -3, 2.3, -83.3)
-radius = 0.16
-material = SubResource("fire")
-
-[node name="DungeonLight3" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -3, 2.6, -83.3)
-light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 9
-
-[node name="DungeonFlame4" type="CSGSphere3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 3, 2.3, -83.3)
-radius = 0.16
-material = SubResource("fire")
-
-[node name="DungeonLight4" type="OmniLight3D" parent="Torches"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 3, 2.6, -83.3)
-light_color = Color(1, 0.6, 0.25, 1)
-light_energy = 3
-omni_range = 9
-
-[node name="Yarrow0" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 5, 0, -70)
-ingredient = "yarrow"
-regrow_time = 8.0
-
-[node name="Yarrow1" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 7, 0, -72)
-ingredient = "yarrow"
-regrow_time = 8.0
-
-[node name="Yarrow2" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 5, 0, -74)
-ingredient = "yarrow"
-regrow_time = 8.0
-
-[node name="Silverleaf0" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6, 0, -69)
-ingredient = "silverleaf"
-regrow_time = 8.0
-
-[node name="Silverleaf1" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -8, 0, -71)
-ingredient = "silverleaf"
-regrow_time = 8.0
-
-[node name="Silverleaf2" parent="Plants" instance=ExtResource("plant")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -6, 0, -73)
-ingredient = "silverleaf"
-regrow_time = 8.0
-
-[node name="Camera" type="Camera3D" parent="."]
+[node name="Camera" type="Camera3D" parent="." unique_id=7901410]
 fov = 50.0
 script = ExtResource("camera")
 
-[node name="Snow" type="GPUParticles3D" parent="Camera"]
+[node name="Snow" type="GPUParticles3D" parent="Camera" unique_id=1569144113]
 transform = Transform3D(1, 0, 0, 0, 0.55, 0.83, 0, -0.83, 0.55, 0, 0, -10)
 amount = 500
 lifetime = 5.0
@@ -1285,31 +1537,30 @@ preprocess = 5.0
 process_material = SubResource("snowproc")
 draw_pass_1 = SubResource("flake")
 
-[node name="Warmup" type="Node3D" parent="." node_paths=PackedStringArray("camera", "world")]
+[node name="Warmup" type="Node3D" parent="." unique_id=1169641676 node_paths=PackedStringArray("camera", "world")]
 script = ExtResource("warm")
 camera = NodePath("../Camera")
 world = NodePath("../World")
 
-[node name="Forest" type="Marker3D" parent="Warmup"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -5, 0, 18)
+[node name="Forest" type="Marker3D" parent="Warmup" unique_id=346085792]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5, 0, 18)
 
-[node name="Buyer" type="Marker3D" parent="Warmup"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 14, 0, 22)
+[node name="Buyer" type="Marker3D" parent="Warmup" unique_id=352063186]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, 22)
 
-[node name="Gate" type="Marker3D" parent="Warmup"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -3, 0, 2)
+[node name="Gate" type="Marker3D" parent="Warmup" unique_id=1987271950]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3, 0, 2)
 
-[node name="Yard" type="Marker3D" parent="Warmup"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 5, 0, -10)
+[node name="Yard" type="Marker3D" parent="Warmup" unique_id=1696504351]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, -10)
 
-[node name="Hideout" type="Marker3D" parent="Warmup"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -15, 0, -26)
+[node name="Hideout" type="Marker3D" parent="Warmup" unique_id=2040987222]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15, 0, -26)
 
-[node name="Stable" type="Marker3D" parent="Warmup"]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 14, 0, -16)
+[node name="Stable" type="Marker3D" parent="Warmup" unique_id=628563484]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 14, 0, -16)
 
-[node name="Dungeon" type="Marker3D" parent="Warmup" groups=["underground"]]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, -74)
+[node name="Dungeon" type="Marker3D" parent="Warmup" unique_id=484502964 groups=["underground"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -74)
 
-[node name="HUD" parent="." instance=ExtResource("hud")]
-
+[node name="HUD" parent="." unique_id=1397249887 instance=ExtResource("hud")]

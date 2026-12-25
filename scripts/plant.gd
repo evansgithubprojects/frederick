@@ -11,14 +11,19 @@ var _regrow := 0.0
 
 
 func _ready() -> void:
+	dress($Visual, ingredient)
+
+
+## Gives a plant's Visual the colour and model of an ingredient. Dropped items use it too.
+static func dress(visual: Node3D, id: String) -> void:
 	var material := StandardMaterial3D.new()
-	material.albedo_color = Game.INGREDIENTS[ingredient].color
+	material.albedo_color = Game.INGREDIENTS[id].color
 	material.emission_enabled = true
 	material.emission = material.albedo_color
 	material.emission_energy_multiplier = 0.8
-	for mesh: MeshInstance3D in $Visual/Placeholder.get_children():
+	for mesh: MeshInstance3D in visual.get_node("Placeholder").get_children():
 		mesh.material_override = material
-	$Visual/Model.key = ingredient
+	visual.get_node("Model").key = id
 
 
 func _process(delta: float) -> void:

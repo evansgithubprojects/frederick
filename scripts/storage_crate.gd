@@ -2,10 +2,13 @@ class_name StorageCrate
 extends Placeable
 ## Holds items for the whole team. The server owns the contents.
 
-const CAPACITY := 8
-
 ## Synced. Replace the array instead of editing it, or changes do not sync.
 var items: Array = []
+
+
+## Depends on how well the crate was made.
+func capacity() -> int:
+	return Game.get_recipe(item_id).levels[quality]
 
 
 func can_pick_up() -> bool:
@@ -27,7 +30,7 @@ func open(player: Player) -> void:
 @rpc("any_peer", "call_local", "reliable")
 func request_store(index: int, id: String) -> void:
 	var player := _sender()
-	if player == null or items.size() >= CAPACITY or not _matches(player.pack, index, id):
+	if player == null or items.size() >= capacity() or not _matches(player.pack, index, id):
 		return
 	var pack := player.pack.duplicate()
 	items = items + [pack.pop_at(index)]
