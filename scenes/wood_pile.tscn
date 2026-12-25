@@ -1,0 +1,45 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/plant.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="SceneReplicationConfig" id="net"]
+properties/0/path = NodePath(".:ripe")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
+[sub_resource type="CylinderMesh" id="log"]
+top_radius = 0.13
+bottom_radius = 0.13
+height = 1.0
+
+[node name="WoodPile" type="Node3D" groups=["interactable", "plants"]]
+script = ExtResource("s")
+ingredient = "wood"
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("net")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Placeholder" type="Node3D" parent="Visual"]
+
+[node name="Model" type="Node3D" parent="Visual" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+script = ExtResource("slot")
+key = ""
+size = Vector3(1, 0.5, 0.6)
+placeholders = [NodePath("../Placeholder")]
+
+[node name="Log0" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.13, -0.14)
+mesh = SubResource("log")
+
+[node name="Log1" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.13, 0.14)
+mesh = SubResource("log")
+
+[node name="Log2" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.36, 0)
+mesh = SubResource("log")
+

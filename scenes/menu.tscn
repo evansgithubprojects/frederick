@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/menu.gd" id="s"]
+
+[node name="Menu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("s")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.06, 0.08, 0.14, 1)
+
+[node name="Box" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -180
+offset_top = -200
+offset_right = 180
+offset_bottom = 200
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="Box"]
+text = "Frederick"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 48
+
+[node name="Solo" type="Button" parent="Box"]
+text = "Play solo"
+theme_override_font_sizes/font_size = 22
+
+[node name="Host" type="Button" parent="Box"]
+text = "Host co-op"
+theme_override_font_sizes/font_size = 22
+
+[node name="Address" type="LineEdit" parent="Box"]
+text = "127.0.0.1"
+placeholder_text = "Host IP address"
+alignment = 1
+
+[node name="Join" type="Button" parent="Box"]
+text = "Join co-op"
+theme_override_font_sizes/font_size = 22
+
+[node name="Controls" type="Label" parent="Box"]
+text = "Mouse: aim   WASD: move
+Shift: sneak   E: interact   Hold Tab: recipe book
+1-6 or wheel: choose item   Q or click: use item"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 14
+
+[node name="Notice" type="Label" parent="Box"]
+horizontal_alignment = 1
+autowrap_mode = 2
+

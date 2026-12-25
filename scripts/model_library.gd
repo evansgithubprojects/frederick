@@ -1,0 +1,107 @@
+@tool
+class_name ModelLibrary
+extends Resource
+## Every 3D model the game uses. Open res://models.tres and drop in .glb or .tscn files.
+## Empty slots keep their placeholder shapes.
+
+@export_group("Characters")
+@export var player: PackedScene:
+	set(value):
+		player = value
+		emit_changed()
+@export var guard: PackedScene:
+	set(value):
+		guard = value
+		emit_changed()
+@export var buyer: PackedScene:
+	set(value):
+		buyer = value
+		emit_changed()
+@export var civilian: PackedScene:
+	set(value):
+		civilian = value
+		emit_changed()
+@export var clerk: PackedScene:
+	set(value):
+		clerk = value
+		emit_changed()
+
+@export_group("Ingredients")
+@export var frostcap: PackedScene:
+	set(value):
+		frostcap = value
+		emit_changed()
+@export var nightshade: PackedScene:
+	set(value):
+		nightshade = value
+		emit_changed()
+@export var emberroot: PackedScene:
+	set(value):
+		emberroot = value
+		emit_changed()
+@export var yarrow: PackedScene:
+	set(value):
+		yarrow = value
+		emit_changed()
+@export var silverleaf: PackedScene:
+	set(value):
+		silverleaf = value
+		emit_changed()
+
+@export_group("Props")
+@export var cauldron: PackedScene:
+	set(value):
+		cauldron = value
+		emit_changed()
+@export var crates: PackedScene:
+	set(value):
+		crates = value
+		emit_changed()
+@export var cart: PackedScene:
+	set(value):
+		cart = value
+		emit_changed()
+@export var well: PackedScene:
+	set(value):
+		well = value
+		emit_changed()
+@export var crafting_bench: PackedScene:
+	set(value):
+		crafting_bench = value
+		emit_changed()
+@export var bang_snap: PackedScene:
+	set(value):
+		bang_snap = value
+		emit_changed()
+@export var storage_crate: PackedScene:
+	set(value):
+		storage_crate = value
+		emit_changed()
+@export var wood: PackedScene:
+	set(value):
+		wood = value
+		emit_changed()
+
+@export_group("Nature")
+@export var tree: PackedScene:
+	set(value):
+		tree = value
+		emit_changed()
+@export var heart_tree: PackedScene:
+	set(value):
+		heart_tree = value
+		emit_changed()
+
+@export_group("Buildings")
+@export var keep: PackedScene:
+	set(value):
+		keep = value
+		emit_changed()
+@export var stable: PackedScene:
+	set(value):
+		stable = value
+		emit_changed()
+@export var tower: PackedScene:
+	set(value):
+		tower = value
+		emit_changed()

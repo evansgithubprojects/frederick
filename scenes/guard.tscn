@@ -1,0 +1,117 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/guard.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="StandardMaterial3D" id="blue"]
+albedo_color = Color(0.16, 0.25, 0.45, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="skin"]
+albedo_color = Color(0.8, 0.62, 0.5, 1)
+roughness = 0.8
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.1, 0.1, 0.12, 1)
+roughness = 0.5
+
+[sub_resource type="CylinderMesh" id="body"]
+top_radius = 0.22
+bottom_radius = 0.45
+height = 1.3
+material = SubResource("blue")
+
+[sub_resource type="SphereMesh" id="head"]
+radius = 0.24
+height = 0.48
+material = SubResource("skin")
+
+[sub_resource type="CylinderMesh" id="hat"]
+top_radius = 0.05
+bottom_radius = 0.3
+height = 0.35
+material = SubResource("blue")
+
+[sub_resource type="CapsuleShape3D" id="shape"]
+radius = 0.4
+height = 1.7
+
+[sub_resource type="CylinderMesh" id="spear"]
+top_radius = 0.03
+bottom_radius = 0.03
+height = 2.4
+material = SubResource("iron")
+
+[sub_resource type="SceneReplicationConfig" id="net"]
+properties/0/path = NodePath(".:net_position")
+properties/0/spawn = true
+properties/0/replication_mode = 1
+properties/1/path = NodePath(".:net_yaw")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:state")
+properties/2/spawn = true
+properties/2/replication_mode = 2
+properties/3/path = NodePath(".:suspicion")
+properties/3/spawn = true
+properties/3/replication_mode = 1
+properties/4/path = NodePath(".:focus")
+properties/4/spawn = true
+properties/4/replication_mode = 2
+properties/5/path = NodePath(".:reported")
+properties/5/spawn = true
+properties/5/replication_mode = 2
+
+[node name="Guard" type="CharacterBody3D" groups=["watchers", "guards"]]
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("s")
+sight_range = 24.0
+sight_degrees = 20.35
+alert_sight_range = 39.0
+alert_sight_degrees = 38.33
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("net")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.85, 0)
+shape = SubResource("shape")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Placeholder" type="Node3D" parent="Visual"]
+
+[node name="Body" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.65, 0)
+mesh = SubResource("body")
+
+[node name="Head" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 1.45, 0)
+mesh = SubResource("head")
+
+[node name="Hat" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 1.75, 0)
+mesh = SubResource("hat")
+
+[node name="Spear" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.5, 1.2, -0.1)
+mesh = SubResource("spear")
+
+[node name="Model" type="Node3D" parent="Visual" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+script = ExtResource("slot")
+key = "guard"
+size = Vector3(1, 1.9, 1)
+yaw_degrees = 180.0
+placeholders = [NodePath("../Placeholder")]
+
+[node name="Cone" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.08, 0)
+cast_shadow = 0
+
+[node name="NavigationAgent3D" type="NavigationAgent3D" parent="."]
+path_height_offset = 0.5
+path_desired_distance = 0.6
+target_desired_distance = 0.3
+

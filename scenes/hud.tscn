@@ -1,0 +1,218 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/hud.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/work_bar.gd" id="b"]
+[ext_resource type="Script" path="res://scripts/hotbar.gd" id="h"]
+[ext_resource type="Script" path="res://scripts/recipe_book.gd" id="r"]
+[ext_resource type="Script" path="res://scripts/storage_panel.gd" id="sp"]
+[ext_resource type="Script" path="res://scripts/storage_slots.gd" id="ss"]
+[ext_resource type="Script" path="res://scripts/minimap.gd" id="m"]
+[ext_resource type="Script" path="res://scripts/detection_markers.gd" id="dm"]
+[ext_resource type="Script" path="res://scripts/noise_gauge.gd" id="ng"]
+
+[sub_resource type="StyleBoxFlat" id="bookbg"]
+content_margin_left = 28.0
+content_margin_top = 18.0
+content_margin_right = 28.0
+content_margin_bottom = 18.0
+bg_color = Color(0.07, 0.08, 0.13, 0.97)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.55, 0.45, 0.28, 1)
+
+[node name="HUD" type="CanvasLayer"]
+script = ExtResource("s")
+
+[node name="Status" type="Label" parent="."]
+anchor_left = 0
+anchor_top = 0
+anchor_right = 0
+anchor_bottom = 0
+offset_left = 20
+offset_top = 16
+offset_right = 320
+offset_bottom = 80
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 22
+
+[node name="NoiseGauge" type="Control" parent="."]
+anchor_left = 1
+anchor_top = 1
+anchor_right = 1
+anchor_bottom = 1
+offset_left = -104
+offset_top = -104
+offset_right = -20
+offset_bottom = -20
+mouse_filter = 2
+script = ExtResource("ng")
+
+[node name="Minimap" type="Control" parent="."]
+anchor_left = 1
+anchor_top = 0
+anchor_right = 1
+anchor_bottom = 0
+offset_left = -188
+offset_top = 16
+offset_right = -20
+offset_bottom = 254
+mouse_filter = 2
+script = ExtResource("m")
+
+[node name="Markers" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("dm")
+
+[node name="Hotbar" type="Control" parent="."]
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -220
+offset_top = -76
+offset_right = 220
+offset_bottom = -12
+mouse_filter = 2
+script = ExtResource("h")
+numbered = true
+
+[node name="Hint" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -400
+offset_top = -108
+offset_right = 400
+offset_bottom = -80
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+
+[node name="Prompt" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 1
+anchor_right = 0.5
+anchor_bottom = 1
+offset_left = -300
+offset_top = -150
+offset_right = 300
+offset_bottom = -112
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+
+[node name="Message" type="Label" parent="."]
+anchor_left = 0.5
+anchor_top = 0
+anchor_right = 0.5
+anchor_bottom = 0
+offset_left = -400
+offset_top = 80
+offset_right = 400
+offset_bottom = 120
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 24
+
+[node name="Station" type="PanelContainer" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -280
+offset_top = 60
+offset_right = 280
+offset_bottom = 240
+
+[node name="Box" type="VBoxContainer" parent="Station"]
+theme_override_constants/separation = 16
+
+[node name="Text" type="Label" parent="Station/Box"]
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 18
+
+[node name="WorkBar" type="Control" parent="Station/Box"]
+custom_minimum_size = Vector2(500, 36)
+script = ExtResource("b")
+
+[node name="Storage" type="PanelContainer" parent="." node_paths=PackedStringArray("hotbar")]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -290
+offset_top = 40
+offset_right = 290
+offset_bottom = 190
+theme_override_styles/panel = SubResource("bookbg")
+script = ExtResource("sp")
+hotbar = NodePath("../Hotbar")
+
+[node name="Box" type="VBoxContainer" parent="Storage"]
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="Storage/Box"]
+text = "Storage crate"
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 20
+
+[node name="Slots" type="Control" parent="Storage/Box"]
+custom_minimum_size = Vector2(524, 62)
+script = ExtResource("ss")
+slot_count = 8
+
+[node name="Help" type="Label" parent="Storage/Box"]
+text = "Click an item to move it    [1-6] Store    [Esc] Close"
+horizontal_alignment = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 14
+
+[node name="RecipeBook" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -370
+offset_top = -240
+offset_right = 370
+offset_bottom = 200
+theme_override_styles/panel = SubResource("bookbg")
+script = ExtResource("r")
+
+[node name="Text" type="RichTextLabel" parent="RecipeBook"]
+mouse_filter = 2
+bbcode_enabled = true
+fit_content = true
+
+[node name="End" type="ColorRect" parent="."]
+visible = false
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.02, 0.03, 0.06, 0.8)
+
+[node name="Text" type="Label" parent="End"]
+anchor_right = 1.0
+anchor_bottom = 1.0
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 36
+

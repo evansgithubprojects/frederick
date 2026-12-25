@@ -1,0 +1,60 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/plant.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="SceneReplicationConfig" id="net"]
+properties/0/path = NodePath(".:ripe")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
+[sub_resource type="CylinderMesh" id="stem"]
+top_radius = 0.06
+bottom_radius = 0.1
+height = 0.5
+
+[sub_resource type="SphereMesh" id="cap"]
+radius = 0.28
+height = 0.35
+
+[node name="Plant" type="Node3D" groups=["interactable", "plants"]]
+script = ExtResource("s")
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("net")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Placeholder" type="Node3D" parent="Visual"]
+
+[node name="Model" type="Node3D" parent="Visual" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+script = ExtResource("slot")
+key = ""
+size = Vector3(0.8, 0.8, 0.8)
+placeholders = [NodePath("../Placeholder")]
+
+[node name="Stem0" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.1000, 0, 0.0000, 0, 1.1, 0, -0.0000, 0, 1.1000, 0, 0.275, 0)
+mesh = SubResource("stem")
+
+[node name="Cap0" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.1000, 0, 0.0000, 0, 1.1, 0, -0.0000, 0, 1.1000, 0, 0.6050000000000001, 0)
+mesh = SubResource("cap")
+
+[node name="Stem1" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(0.7000, 0, 0.0000, 0, 0.7, 0, -0.0000, 0, 0.7000, 0.35, 0.175, 0.15)
+mesh = SubResource("stem")
+
+[node name="Cap1" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(0.7000, 0, 0.0000, 0, 0.7, 0, -0.0000, 0, 0.7000, 0.35, 0.385, 0.15)
+mesh = SubResource("cap")
+
+[node name="Stem2" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(0.6000, 0, 0.0000, 0, 0.6, 0, -0.0000, 0, 0.6000, -0.25, 0.15, 0.25)
+mesh = SubResource("stem")
+
+[node name="Cap2" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(0.6000, 0, 0.0000, 0, 0.6, 0, -0.0000, 0, 0.6000, -0.25, 0.33, 0.25)
+mesh = SubResource("cap")
+

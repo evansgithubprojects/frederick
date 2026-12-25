@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/bang_snap.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.34, 0.22, 0.13, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="burstm"]
+transparency = 1
+shading_mode = 0
+albedo_color = Color(1, 0.8, 0.4, 0.8)
+
+[sub_resource type="SphereMesh" id="ball"]
+radius = 0.14
+height = 0.28
+material = SubResource("wood")
+
+[sub_resource type="SphereMesh" id="burst"]
+radius = 0.4
+height = 0.8
+material = SubResource("burstm")
+
+[node name="BangSnap" type="Node3D"]
+script = ExtResource("s")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Placeholder" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("ball")
+
+[node name="Model" type="Node3D" parent="Visual" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, -0.14, 0)
+script = ExtResource("slot")
+key = "bang_snap"
+size = Vector3(0.28, 0.28, 0.28)
+placeholders = [NodePath("../Placeholder")]
+
+[node name="Flash" type="OmniLight3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.5, 0)
+visible = false
+light_color = Color(1, 0.8, 0.4, 1)
+light_energy = 12.0
+omni_range = 7.0
+
+[node name="Burst" type="MeshInstance3D" parent="."]
+visible = false
+cast_shadow = 0
+mesh = SubResource("burst")
+

@@ -1,0 +1,383 @@
+class_name Player
+extends CharacterBody3D
+## Movement belongs to the owning peer (OwnerSync).
+## Pack and sentence belong to the server (ServerSync).
+
+const WALK_SPEED := 5.0
+const SNEAK_SPEED := 2.4
+## Guards chase at 5.5.
+const SWIFT_SPEED := 8.0
+const THROW_DISTANCE := 9.0
+const BANG_SNAP := preload("res://scenes/bang_snap.tscn")
+const PACK_SLOTS := 6
+const INTERACT_RADIUS := 2.2
+## Extra reach the server allows, to absorb network delay.
+const REACH_TOLERANCE := 2.0
+## The facing holds still while the mouse is this close, to avoid spinning.
+const AIM_DEADZONE := 0.5
+const STEP_LENGTH := 1.8
+const FOOTSTEP_RADIUS := 3.5
+const BASE_QUOTA := 2
+const MAX_QUOTA := 5
+const DUNGEON_SPAWN := Vector3(0.0, 0.0, -70.0)
+const COLORS := [Color(0.3, 0.16, 0.36), Color(0.15, 0.4, 0.3), Color(0.6, 0.35, 0.1), Color(0.2, 0.35, 0.6)]
+
+## Join order, used for colour and spawn position.
+var slot := 0
+var spawn_point := Vector3.ZERO
+
+# Owner state.
+var net_position := Vector3.ZERO
+var net_yaw := 0.0
+var sneaking := false
+var swift := false
+## True while the local player is held in place by brewing.
+var busy := false
+var swift_time := 0.0
+## Index of the equipped hotbar slot.
+var equipped := 0
+## The crate this player has open.
+var storage: StorageCrate
+var storage_open := false
+
+# Server state. Replace the pack array instead of editing it, or changes do not sync.
+## Items are {"kind": "ingredient", "id"} or {"kind": "potion", "id", "quality"}.
+var pack: Array = []
+var jailed := false
+var quota := 0
+var delivered := 0
+var arrests := 0
+
+## How loud the player is, from 0 to 1, for the noise gauge. Only kept by the owner.
+var noise := 0.0
+
+var _step_distance := 0.0
+var _last_position := Vector3.ZERO
+
+@onready var _visual: Node3D = $Visual
+
+
+func _ready() -> void:
+	global_position = spawn_point
+	net_position = spawn_point
+	_last_position = spawn_point
+	$NameTag.text = "P%d" % (slot + 1)
+	$NameTag.visible = not is_multiplayer_authority()
+	$Facing.visible = is_multiplayer_authority()
+	var cloak := StandardMaterial3D.new()
+	cloak.albedo_color = color()
+	$Visual/Placeholder/Body.material_override = cloak
+	$Visual/Placeholder/Hat.material_override = cloak
+
+
+func color() -> Color:
+	return COLORS[slot % COLORS.size()]
+
+
+func _physics_process(delta: float) -> void:
+	$SwiftGlow.visible = swift
+	# Snaps to the true facing, which is the direction items are thrown.
+	$Facing.rotation.y = net_yaw
+	if is_multiplayer_authority():
+		swift_time = maxf(0.0, swift_time - delta)
+		swift = swift_time > 0.0
+		_move_from_input(delta)
+		_update_noise(delta)
+		net_position = global_position
+	elif global_position.distance_to(net_position) > 4.0:
+		global_position = net_position
+	else:
+		global_position = global_position.lerp(net_position, minf(1.0, 15.0 * delta))
+
+	var step := global_position.distance_to(_last_position)
+	_last_position = global_position
+	_visual.rotation.y = lerp_angle(_visual.rotation.y, net_yaw, minf(1.0, 12.0 * delta))
+	_visual.scale.y = move_toward(_visual.scale.y, 0.65 if sneaking else 1.0, 3.0 * delta)
+	$Visual/Model.play("idle" if step < 0.5 * delta else "walk" if sneaking else "run")
+	if multiplayer.is_server():
+		_make_footsteps(step)
+
+
+func _move_from_input(delta: float) -> void:
+	var direction := Vector3.ZERO
+	if not busy and not Game.over and not Net.loading:
+		var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+		_face_mouse()
+		# Relative to the world, whichever way the player faces.
+		direction = Vector3(input.x, 0.0, input.y)
+	sneaking = Input.is_action_pressed("sneak") and not busy
+	var speed := SNEAK_SPEED if sneaking else SWIFT_SPEED if swift else WALK_SPEED
+	velocity.x = direction.x * speed
+	velocity.z = direction.z * speed
+	velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
+	move_and_slide()
+
+
+## Quick to rise, slower to settle, so a clang stays readable.
+func _update_noise(delta: float) -> void:
+	var moving := Vector2(velocity.x, velocity.z).length() > 0.5
+	var target := 0.0 if not moving else 0.08 if sneaking else 0.5
+	noise = move_toward(noise, target, delta * (6.0 if target > noise else 1.2))
+
+
+func _face_mouse() -> void:
+	var offset := ground_point(get_viewport().get_mouse_position()) - global_position
+	offset.y = 0.0
+	if offset.length() > AIM_DEADZONE:
+		net_yaw = atan2(-offset.x, -offset.z)
+
+
+## Where a screen position falls on the ground plane at the player's feet.
+func ground_point(screen_point: Vector2) -> Vector3:
+	var camera := get_viewport().get_camera_3d()
+	var ground := Plane(Vector3.UP, global_position.y)
+	var hit: Variant = ground.intersects_ray(
+		camera.project_ray_origin(screen_point), camera.project_ray_normal(screen_point))
+	return hit if hit != null else global_position
+
+
+func _make_footsteps(step: float) -> void:
+	# A step over 1 m is a teleport.
+	if sneaking or step > 1.0:
+		return
+	_step_distance += step
+	if _step_distance >= STEP_LENGTH:
+		_step_distance = 0.0
+		Watcher.make_noise(get_tree(), global_position, FOOTSTEP_RADIUS)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not is_multiplayer_authority() or busy or Game.over or Net.loading:
+		return
+	if event.is_action_pressed("interact"):
+		_interact_with_nearest()
+	elif event.is_action_pressed("use_item"):
+		_use_equipped()
+	elif event.is_action_pressed("pick_up"):
+		var target := nearest_interactable()
+		if target is Placeable and target.can_pick_up():
+			PlacementSystem.find(get_tree()).pick_up(target)
+	elif event.is_action_pressed("slot_next"):
+		equipped = (equipped + 1) % PACK_SLOTS
+	elif event.is_action_pressed("slot_previous"):
+		equipped = posmod(equipped - 1, PACK_SLOTS)
+	else:
+		for i in PACK_SLOTS:
+			if event.is_action_pressed("slot_%d" % (i + 1)):
+				equipped = i
+
+
+## The item in the equipped slot, or an empty dictionary.
+func equipped_item() -> Dictionary:
+	return pack[equipped] if equipped < pack.size() else {}
+
+
+func _use_equipped() -> void:
+	var item := equipped_item()
+	if item.is_empty() or Game.use_name(item) == "" or (item.id == "swift" and swift):
+		return
+	if Game.is_placeable(item):
+		PlacementSystem.find(get_tree()).place_ghost()
+	else:
+		_request_use.rpc_id(1, item.id, net_yaw)
+
+
+func _interact_with_nearest() -> void:
+	var target := nearest_interactable()
+	if target == null:
+		return
+	get_viewport().set_input_as_handled()
+	if target.has_method("open"):
+		target.open(self)
+	else:
+		_request_interact.rpc_id(1, target.get_path())
+
+
+func nearest_interactable() -> Node3D:
+	var best: Node3D = null
+	var best_distance := INTERACT_RADIUS
+	for node: Node3D in get_tree().get_nodes_in_group("interactable"):
+		var distance := global_position.distance_to(node.global_position)
+		if distance < best_distance and node.prompt(self) != "":
+			best = node
+			best_distance = distance
+	return best
+
+
+func close_storage() -> void:
+	storage = null
+	if storage_open:
+		storage_open = false
+		busy = false
+
+
+func can_reach(node: Node3D) -> bool:
+	return global_position.distance_to(node.global_position) < INTERACT_RADIUS + REACH_TOLERANCE
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_interact(path: NodePath) -> void:
+	if not multiplayer.is_server() or multiplayer.get_remote_sender_id() != get_multiplayer_authority():
+		return
+	var target := get_node_or_null(path) as Node3D
+	if target and target.is_in_group("interactable") and not target.has_method("open") \
+			and can_reach(target) and not Game.over:
+		target.interact(self)
+
+
+# --- Pack. Changes are server only. ---
+
+func add_item(item: Dictionary) -> bool:
+	if pack.size() >= PACK_SLOTS:
+		return false
+	pack = pack + [item]
+	return true
+
+
+func has_ingredients(needs: Array) -> bool:
+	return needs.all(func(id):
+		return pack.filter(func(i): return i.kind == "ingredient" and i.id == id).size() >= needs.count(id))
+
+
+func remove_ingredients(needs: Array) -> void:
+	var remaining := pack.duplicate()
+	for id in needs:
+		for i in remaining.size():
+			if remaining[i].kind == "ingredient" and remaining[i].id == id:
+				remaining.remove_at(i)
+				break
+	pack = remaining
+
+
+## Removes and returns every potion in the pack.
+func take_potions() -> Array:
+	var potions := pack.filter(func(i): return i.kind == "potion")
+	pack = pack.filter(func(i): return i.kind != "potion")
+	return potions
+
+
+## How suspicious the pack looks. Potions are riskier than raw ingredients.
+func contraband_load() -> int:
+	var total := 0
+	for item in pack:
+		total += Game.item_load(item)
+	return total
+
+
+# --- Gear ---
+
+## Uses up one piece of gear and returns it, or an empty dictionary. Server only.
+func take_gear(id: String) -> Dictionary:
+	for i in pack.size():
+		if pack[i].kind != "gear" or pack[i].id != id:
+			continue
+		var item: Dictionary = pack[i].duplicate()
+		var remaining := pack.duplicate()
+		if item.get("count", 1) > 1:
+			var rest := item.duplicate()
+			rest.count -= 1
+			remaining[i] = rest
+		else:
+			remaining.remove_at(i)
+		pack = remaining
+		return item
+	return {}
+
+
+## New gear needs a case here and a recipe with a "use" name.
+@rpc("any_peer", "call_local", "reliable")
+func _request_use(id: String, yaw: float) -> void:
+	if not multiplayer.is_server() or Game.over \
+			or multiplayer.get_remote_sender_id() != get_multiplayer_authority():
+		return
+	# Placeables go through the PlacementSystem instead.
+	if Game.get_recipe(id).has("scene"):
+		return
+	var item := take_gear(id)
+	if item.is_empty():
+		return
+	match id:
+		"swift":
+			_start_swift.rpc_id(get_multiplayer_authority(), Game.SWIFT_SECONDS[item.quality])
+		"snaps":
+			_show_throw.rpc(global_position + Vector3.UP, _landing_point(yaw))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _start_swift(seconds: float) -> void:
+	if multiplayer.get_remote_sender_id() == 1:
+		swift_time = seconds
+
+
+## Throws clear crates but stop at walls and trees.
+func _landing_point(yaw: float) -> Vector3:
+	var direction := Vector3(-sin(yaw), 0.0, -cos(yaw))
+	var start := global_position + Vector3.UP * 2.0
+	var end := start + direction * THROW_DISTANCE
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(start, end, 1))
+	if hit:
+		end = hit.position - direction * 0.4
+	var ground := space.intersect_ray(PhysicsRayQueryParameters3D.create(end, end + Vector3.DOWN * 4.0, 1))
+	return ground.position if ground else Vector3(end.x, 0.0, end.z)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _show_throw(from: Vector3, to: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+	var snap: BangSnap = BANG_SNAP.instantiate()
+	snap.from = from
+	snap.to = to
+	get_tree().current_scene.add_child(snap)
+
+
+# --- Dungeon. Server only. ---
+
+func arrest() -> void:
+	arrests += 1
+	pack = []
+	quota = mini(BASE_QUOTA + arrests - 1, MAX_QUOTA)
+	delivered = 0
+	jailed = true
+	_send_to(DUNGEON_SPAWN)
+	Game.tell(self, "Arrested! Brew %d Healing Salves for the king to earn your freedom." % quota)
+
+
+func deliver(count: int) -> void:
+	delivered += count
+	if delivered >= quota:
+		pack = []
+		jailed = false
+		_send_to(spawn_point)
+		Game.tell(self, "The king is satisfied. You are free, for now.")
+
+
+func reset() -> void:
+	pack = []
+	jailed = false
+	arrests = 0
+	_send_to(spawn_point)
+
+
+func _send_to(point: Vector3) -> void:
+	get_tree().call_group("stations", "drop_session", get_multiplayer_authority())
+	_teleport.rpc_id(get_multiplayer_authority(), point)
+
+
+## The node belongs to its player, so the sender is checked instead of using "authority".
+@rpc("any_peer", "call_local", "reliable")
+func _teleport(point: Vector3) -> void:
+	if multiplayer.get_remote_sender_id() != 1:
+		return
+	get_tree().call_group("stations", "close")
+	close_storage()
+	velocity = Vector3.ZERO
+	swift_time = 0.0
+	global_position = point
+	net_position = point
+
+
+func _mcp_state() -> Dictionary:
+	return {"pack": pack, "load": contraband_load(), "sneaking": sneaking, "busy": busy, "equipped": equipped, "swift_time": swift_time,
+		"jailed": jailed, "delivered": delivered, "quota": quota, "gold": Game.gold, "over": Game.over}

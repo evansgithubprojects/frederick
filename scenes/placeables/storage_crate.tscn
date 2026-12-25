@@ -1,0 +1,57 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/storage_crate.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="StandardMaterial3D" id="wood"]
+albedo_color = Color(0.34, 0.22, 0.13, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="iron"]
+albedo_color = Color(0.1, 0.1, 0.12, 1)
+roughness = 0.5
+
+[sub_resource type="SceneReplicationConfig" id="net"]
+properties/0/path = NodePath(".:items")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
+[sub_resource type="BoxMesh" id="box"]
+size = Vector3(1, 0.7, 0.7)
+material = SubResource("wood")
+
+[sub_resource type="BoxMesh" id="band"]
+size = Vector3(0.08, 0.74, 0.74)
+material = SubResource("iron")
+
+[node name="StorageCrate" type="StaticBody3D"]
+script = ExtResource("s")
+size = Vector3(1, 0.75, 0.75)
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("net")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Placeholder" type="Node3D" parent="Visual"]
+
+[node name="Model" type="Node3D" parent="Visual" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+script = ExtResource("slot")
+key = "storage_crate"
+size = Vector3(1, 0.75, 0.75)
+stretch = true
+placeholders = [NodePath("../Placeholder")]
+
+[node name="Box" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.35, 0)
+mesh = SubResource("box")
+
+[node name="BandA" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -0.3, 0.37, 0)
+mesh = SubResource("band")
+
+[node name="BandB" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0.3, 0.37, 0)
+mesh = SubResource("band")
+
