@@ -43,7 +43,7 @@ func _build_text() -> String:
 
 func _recipe_row(recipe: Dictionary) -> String:
 	var needs: Array = Game.needs_with_counts(recipe).map(func(need):
-		var ingredient: Dictionary = Game.INGREDIENTS[need[0]]
+		var ingredient: Dictionary = Game.material_info(need[0])
 		return _colored("%d %s" % [need[1], ingredient.name], ingredient.color))
 	var result := Game.recipe_result(recipe)
 	if recipe.has("count"):

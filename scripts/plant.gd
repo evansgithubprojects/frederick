@@ -2,7 +2,7 @@ class_name Plant
 extends Node3D
 ## An ingredient that regrows after it is picked. The server owns `ripe`.
 
-@export_enum("frostcap", "nightshade", "emberroot", "wood", "yarrow", "silverleaf") var ingredient := "frostcap"
+@export_enum("frostcap", "nightshade", "emberroot", "wood", "yarrow", "silverleaf", "ore", "rag") var ingredient := "frostcap"
 @export var regrow_time := 25.0
 
 var ripe := true

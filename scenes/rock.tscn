@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="StandardMaterial3D" id="stone"]
+albedo_color = Color(0.36, 0.38, 0.43, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(1.6, 1.3, 1.3)
+
+[sub_resource type="SphereMesh" id="rock"]
+radius = 0.95
+height = 1.6
+radial_segments = 7
+rings = 4
+material = SubResource("stone")
+
+[node name="Rock" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.65, 0)
+shape = SubResource("shape")
+
+[node name="Placeholder" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.6, 0)
+mesh = SubResource("rock")
+
+[node name="Model" type="Node3D" parent="." node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+script = ExtResource("slot")
+key = "rock"
+size = Vector3(1.8, 1.4, 1.5)
+placeholders = [NodePath("../Placeholder")]
+

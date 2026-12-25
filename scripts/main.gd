@@ -51,6 +51,8 @@ func restart() -> void:
 	get_tree().call_group("plants", "reset")
 	PlacementSystem.find(get_tree()).clear()
 	ItemDrops.find(get_tree()).clear()
+	BallSpawner.find(get_tree()).clear()
+	Barracks.find(get_tree()).reset()
 
 
 func _on_peer_connected(id: int) -> void:
@@ -64,6 +66,8 @@ func _on_peer_disconnected(id: int) -> void:
 	get_tree().call_group("stations", "drop_session", id)
 	var player := Net.get_player(id)
 	if player:
+		for outfit in Player.OUTFIT_NAMES.size():
+			Barracks.find(get_tree()).forget(player.wanted_key(outfit))
 		player.queue_free()
 
 

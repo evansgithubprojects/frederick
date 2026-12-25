@@ -36,6 +36,13 @@ func _process(delta: float) -> void:
 		_status.text += "\nKing's quota  %d / %d salves" % [player.delivered, player.quota]
 	if player.swift:
 		_status.text += "\nSwiftfoot  %.1f s" % player.swift_time
+	if player.outfit != 0:
+		_status.text += "\nWearing your " + Player.OUTFIT_NAMES[player.outfit]
+	var aware := get_tree().get_nodes_in_group("guards").filter(func(guard): return player.wanted_key() in guard.known)
+	if not aware.is_empty():
+		_status.text += "\nWanted: %d guard%s this outfit" % [aware.size(), " knows" if aware.size() == 1 else "s know"]
+	if player.takedown_time > 0.0:
+		_status.text += "\nHolding the rag..."
 	if Net.mode == Net.Mode.HOST:
 		_status.text += "\nHosting: " + ", ".join(Net.lan_addresses())
 
@@ -76,7 +83,7 @@ func _show_station(station: Station) -> void:
 	for i in recipes.size():
 		var recipe := recipes[i]
 		var needs: Array = Game.needs_with_counts(recipe).map(func(need):
-			return "%d %s" % [need[1], Game.INGREDIENTS[need[0]].name])
+			return "%d %s" % [need[1], Game.material_info(need[0]).name])
 		var result := Game.recipe_result(recipe)
 		lines.append("[%d] %s: %s, %s%s" % [i + 1, recipe.name, " + ".join(needs), result,
 			"" if station.can_make(recipe) else "  (missing)"])

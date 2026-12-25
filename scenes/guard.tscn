@@ -42,6 +42,17 @@ bottom_radius = 0.03
 height = 2.4
 material = SubResource("iron")
 
+[sub_resource type="StandardMaterial3D" id="ringm"]
+shading_mode = 0
+albedo_color = Color(1, 0.08, 0.05, 1)
+
+[sub_resource type="TorusMesh" id="ring"]
+material = SubResource("ringm")
+inner_radius = 0.7
+outer_radius = 0.85
+rings = 40
+ring_segments = 6
+
 [sub_resource type="SceneReplicationConfig" id="net"]
 properties/0/path = NodePath(".:net_position")
 properties/0/spawn = true
@@ -61,6 +72,15 @@ properties/4/replication_mode = 2
 properties/5/path = NodePath(".:reported")
 properties/5/spawn = true
 properties/5/replication_mode = 2
+properties/6/path = NodePath(".:known")
+properties/6/spawn = true
+properties/6/replication_mode = 2
+properties/7/path = NodePath(".:talking")
+properties/7/spawn = true
+properties/7/replication_mode = 2
+properties/8/path = NodePath(".:has_poster")
+properties/8/spawn = true
+properties/8/replication_mode = 2
 
 [node name="Guard" type="CharacterBody3D" groups=["watchers", "guards"]]
 collision_layer = 4
@@ -70,6 +90,20 @@ sight_range = 24.0
 sight_degrees = 20.35
 alert_sight_range = 39.0
 alert_sight_degrees = 38.33
+
+[node name="Ring" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.3, 0, 0, 0, 1, 0, 0.12, 0)
+visible = false
+cast_shadow = 0
+mesh = SubResource("ring")
+
+[node name="Bubble" type="Label3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 2.7, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.011
+font_size = 56
+outline_size = 16
 
 [node name="Sync" type="MultiplayerSynchronizer" parent="."]
 replication_config = SubResource("net")

@@ -3,7 +3,7 @@ extends Control
 ## Walls are read from the level, so the map follows level edits.
 
 ## Level area shown, in metres (x and z).
-@export var world_rect := Rect2(-24.0, -34.0, 48.0, 68.0)
+@export var world_rect := Rect2(-24.0, -34.0, 48.0, 100.0)
 ## Only boxes at least this tall are drawn, which leaves out crates.
 @export var min_wall_height := 2.0
 
@@ -25,6 +25,12 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.05, 0.07, 0.12, 0.8))
+	for ice: IceArea in get_tree().get_nodes_in_group("ice"):
+		var shore := PackedVector2Array()
+		for point in ice.outline:
+			var world := ice.to_global(Vector3(point.x, 0.0, point.y))
+			shore.append(_to_map(Vector2(world.x, world.z)))
+		draw_colored_polygon(shore, Color(0.35, 0.55, 0.75))
 	for wall in _walls:
 		draw_rect(Rect2(_to_map(wall.position), wall.size * _map_scale()), Color(0.55, 0.6, 0.7))
 

@@ -9,11 +9,9 @@ const WARNING_TIME := 10.0
 const BLINK_TIME := 0.25
 ## Dropped items are drawn at this fraction of their normal size.
 const SCALE := 0.55
-## Bang snaps are tiny already, so they keep their size.
-const SNAP_SCALE := 1.0
+## Things that are tiny already keep their size.
+const FULL_SIZE := {"snaps": 1.0}
 const PLANT := "res://scenes/plant.tscn"
-const WOOD_PILE := "res://scenes/wood_pile.tscn"
-const BANG_SNAP := "res://scenes/bang_snap.tscn"
 
 var item: Dictionary
 
@@ -37,20 +35,23 @@ func _ready() -> void:
 
 ## A smaller copy of what the item looks like elsewhere, or null for potions.
 func _make_visual() -> Node3D:
-	var visual: Node3D
-	var visual_scale := SCALE
+	if Game.is_placeable(item):
+		return _scaled(PlacementSystem.make_visual(item.id), SCALE)
 	if item.kind == "ingredient":
-		visual = PlacementSystem.take_visual(WOOD_PILE if item.id == "wood" else PLANT)
-		Plant.dress(visual, item.id)
-	elif Game.is_placeable(item):
-		visual = PlacementSystem.make_visual(item.id)
-	elif item.id == "snaps":
-		visual = PlacementSystem.take_visual(BANG_SNAP)
-		visual.position.y = 0.14
-		visual_scale = SNAP_SCALE
-	else:
+		var plant := PlacementSystem.take_visual(Game.INGREDIENTS[item.id].get("visual", PLANT))
+		Plant.dress(plant, item.id)
+		return _scaled(plant, SCALE)
+	var path: String = Game.get_recipe(item.id).get("visual", "")
+	if path == "":
 		return null
-	visual.scale = Vector3.ONE * visual_scale
+	var visual := PlacementSystem.take_visual(path)
+	if item.id == "snaps":
+		visual.position.y = 0.14
+	return _scaled(visual, FULL_SIZE.get(item.id, SCALE))
+
+
+func _scaled(visual: Node3D, amount: float) -> Node3D:
+	visual.scale = Vector3.ONE * amount
 	return visual
 
 
@@ -77,7 +78,7 @@ func _process(delta: float) -> void:
 func prompt(player: Player) -> String:
 	if player.pack.size() >= Player.PACK_SLOTS:
 		return "Pack is full"
-	return "[E] Pick up %s" % Game.item_name(item)
+	return "[E] Pick up %s" % Game.item_title(item)
 
 
 func interact(player: Player) -> void:

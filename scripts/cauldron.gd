@@ -9,7 +9,7 @@ const SPEED_FACTORS := [1.0, 1.15, 1.35]
 ## One zone centre per stir, used in random order so no two stirs share a spot.
 const ZONE_CENTERS := [0.34, 0.6, 0.86]
 const ZONE_JITTER := 0.03
-## Reaches the yard even through the cellar walls, which muffle it.
+## Reaches the yard even through the shop walls, which muffle it.
 const CLANG_RADIUS := 22.0
 
 var stir := 0
@@ -23,8 +23,8 @@ var _zones: Array = []
 
 
 func work_text() -> String:
-	return "%s\nStir %d / %d    %s\n[E] Stir when the marker is in the green" % [
-		recipe.name, stir + 1, STIRS, Game.quality_preview(recipe, hits)]
+	return "%s\nStir %d / %d\n%s\n[E] Stir when the marker is in the green" % [
+		recipe.name, stir + 1, STIRS, Game.quality_progress(hits)]
 
 
 func draw_bar(bar: Control) -> void:

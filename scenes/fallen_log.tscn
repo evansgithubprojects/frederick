@@ -1,0 +1,36 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="StandardMaterial3D" id="log"]
+albedo_color = Color(0.42, 0.28, 0.17, 1)
+roughness = 0.95
+
+[sub_resource type="BoxShape3D" id="shape"]
+size = Vector3(3.4, 0.9, 0.9)
+
+[sub_resource type="CylinderMesh" id="log"]
+top_radius = 0.4
+bottom_radius = 0.48
+height = 3.4
+radial_segments = 12
+rings = 1
+material = SubResource("log")
+
+[node name="FallenLog" type="StaticBody3D"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.45, 0)
+shape = SubResource("shape")
+
+[node name="Placeholder" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 0.45, 0)
+mesh = SubResource("log")
+
+[node name="Model" type="Node3D" parent="." node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+script = ExtResource("slot")
+key = "fallen_log"
+size = Vector3(3.4, 0.95, 0.95)
+placeholders = [NodePath("../Placeholder")]
+

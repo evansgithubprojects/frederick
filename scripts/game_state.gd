@@ -15,14 +15,18 @@ const INGREDIENTS := {
 	"frostcap": {"name": "Frostcap", "color": Color(0.45, 0.8, 1.0)},
 	"nightshade": {"name": "Nightshade", "color": Color(0.65, 0.3, 0.95)},
 	"emberroot": {"name": "Emberroot", "color": Color(1.0, 0.45, 0.15)},
-	"wood": {"name": "Wood", "color": Color(0.6, 0.4, 0.22), "icon": "wood"},
+	"wood": {"name": "Wood", "color": Color(0.6, 0.4, 0.22), "icon": "wood", "visual": "res://scenes/wood_pile.tscn"},
+	"ore": {"name": "Metal Ore", "color": Color(0.62, 0.5, 0.42), "icon": "ore", "visual": "res://scenes/ore.tscn"},
+	"metal_bar": {"name": "Metal Bar", "color": Color(0.7, 0.74, 0.8), "icon": "bar", "visual": "res://scenes/items/metal_bar.tscn"},
+	"rag": {"name": "Rag", "color": Color(0.85, 0.8, 0.7), "icon": "rag", "visual": "res://scenes/items/rag.tscn"},
 	"yarrow": {"name": "Yarrow", "color": Color(1.0, 0.9, 0.5)},
 	"silverleaf": {"name": "Silverleaf", "color": Color(0.75, 0.85, 0.8)},
 }
 
 ## "station" is where it is made. "gear" is equipped and used rather than sold, and does not
 ## look suspicious. "use" is the control hint shown while it is equipped. "scene" makes it
-## placeable (see placeable.gd). "icon" picks a drawing in item_slots.gd; the default is a flask.
+## placeable (see placeable.gd). "makes": "ingredient" makes an entry of INGREDIENTS instead.
+## "needs" can list ingredients and potions. "visual" is what it looks like when dropped. "icon" picks a drawing in item_slots.gd; the default is a flask.
 ## "levels" is what the skill check improves, for 0 to 3 good hits, and "level_text" describes it.
 ## Potions without levels get a better price instead. "difficulty" makes the stirs harder, from
 ## 0 to 2. Potions that sell for more should need more ingredients and be more difficult.
@@ -38,25 +42,35 @@ const RECIPES: Array[Dictionary] = [
 		"effect": "run faster than guards", "levels": [3.0, 4.5, 6.0, 8.0], "level_text": "%s s", "color": Color(0.3, 0.9, 1.0)},
 	{"id": "snaps", "name": "Bang Snaps", "station": "bench",
 		"needs": ["emberroot", "emberroot"], "gear": true, "use": "Throw", "count": 3,
-		"effect": "distract guards", "levels": [10.0, 13.0, 16.0, 20.0], "level_text": "%s m bang", "color": Color(0.8, 0.6, 0.35), "icon": "snaps"},
+		"effect": "distract guards", "levels": [10.0, 13.0, 16.0, 20.0], "level_text": "%s m bang", "color": Color(0.8, 0.6, 0.35), "icon": "snaps", "visual": "res://scenes/bang_snap.tscn"},
 	{"id": "storage_crate", "name": "Storage Crate", "station": "bench",
 		"needs": ["wood", "wood"], "gear": true, "use": "Place",
 		"scene": "res://scenes/placeables/storage_crate.tscn",
 		"effect": "storage for the team", "levels": [4, 6, 8, 10], "level_text": "%s slots", "color": Color(0.62, 0.42, 0.24), "icon": "crate"},
+	{"id": "drugged_rag", "name": "Drugged Rag", "station": "bench",
+		"needs": ["sleep", "rag"], "gear": true, "use": "Drug guard",
+		"effect": "from behind, makes a guard sleep and forget", "levels": [6.0, 8.0, 10.0, 14.0], "level_text": "%s s asleep", "color": Color(0.6, 0.6, 0.95), "icon": "rag", "visual": "res://scenes/items/rag.tscn"},
+	{"id": "metal_balls", "name": "Metal Balls", "station": "bench",
+		"needs": ["metal_bar", "metal_bar"], "gear": true, "use": "Scatter",
+		"effect": "trip guards who miss them", "levels": [2.0, 3.0, 4.0, 6.0], "level_text": "%s s down", "color": Color(0.7, 0.74, 0.8), "icon": "balls", "visual": "res://scenes/metal_balls.tscn"},
+	{"id": "metal_bar", "name": "Metal Bar", "station": "smelter",
+		"needs": ["ore"], "makes": "ingredient", "effect": "for crafting", "color": Color(0.7, 0.74, 0.8)},
 	{"id": "salve", "name": "Healing Salve", "station": "dungeon",
 		"needs": ["yarrow", "silverleaf"], "legal": true,
 		"effect": "for the king's quota", "color": Color(0.6, 0.9, 0.5)},
 ]
 
 const STATION_NAMES := {
-	"cauldron": "Hideout cauldron",
+	"cauldron": "Alchemy shop cauldron",
 	"bench": "Crafting bench",
+	"smelter": "Smelter",
 	"dungeon": "Dungeon cauldron",
 }
 
 ## Indexed by the number of good stirs (0-3).
 const DIFFICULTY_NAMES := ["easy", "tricky", "hard"]
 const QUALITY_NAMES := ["Swill", "Weak", "Fine", "Perfect"]
+const MAX_QUALITY := 3
 const QUALITY_MULTIPLIERS := [0.5, 0.75, 1.0, 1.5]
 
 var gold := 0
@@ -104,6 +118,11 @@ func sell_price(item: Dictionary) -> int:
 	return roundi(get_recipe(item.id).price * QUALITY_MULTIPLIERS[item.quality])
 
 
+## The name and colour of something a recipe needs, which can be an ingredient or a potion.
+func material_info(id: String) -> Dictionary:
+	return INGREDIENTS.get(id, get_recipe(id))
+
+
 ## A recipe's ingredients with amounts, in recipe order, such as [["emberroot", 2]].
 func needs_with_counts(recipe: Dictionary) -> Array:
 	var result := []
@@ -133,14 +152,17 @@ func item_level(item: Dictionary) -> float:
 	return get_recipe(item.id).levels[item.quality]
 
 
-## What the player gets for this many good hits.
-func quality_preview(recipe: Dictionary, quality: int) -> String:
-	if recipe.has("levels"):
-		return "So far: " + recipe.level_text % _short(recipe.levels[quality])
-	var preview: String = "So far: " + QUALITY_NAMES[quality]
-	if recipe.has("price"):
-		preview += ", %d gold" % sell_price(make_item(recipe, quality))
-	return preview
+## Three stars for Perfect, down to none for Swill.
+func stars(quality: int) -> String:
+	return "\u2605".repeat(quality) + "\u2606".repeat(MAX_QUALITY - quality)
+
+
+## Shown during skill checks: the quality reached so far and what the next good hit gives.
+func quality_progress(quality: int) -> String:
+	var now := "Now: %s %s" % [stars(quality), QUALITY_NAMES[quality]]
+	if quality >= MAX_QUALITY:
+		return now + "    Best quality!"
+	return "%s    Next: %s %s" % [now, stars(quality + 1), QUALITY_NAMES[quality + 1]]
 
 
 func get_recipe(id: String) -> Dictionary:
@@ -152,6 +174,8 @@ func get_recipe(id: String) -> Dictionary:
 
 ## The item a finished recipe produces.
 func make_item(recipe: Dictionary, quality: int) -> Dictionary:
+	if recipe.get("makes", "") == "ingredient":
+		return {"kind": "ingredient", "id": recipe.id}
 	var item := {"kind": "gear" if recipe.has("gear") else "potion", "id": recipe.id, "quality": quality}
 	if recipe.has("count"):
 		item["count"] = recipe.count
@@ -160,7 +184,7 @@ func make_item(recipe: Dictionary, quality: int) -> Dictionary:
 
 ## Illegal products are potions, except those marked "legal". Gear is never illegal.
 func is_contraband_recipe(recipe: Dictionary) -> bool:
-	return not recipe.has("gear") and not recipe.has("legal")
+	return not recipe.has("gear") and not recipe.has("legal") and not recipe.has("makes")
 
 
 func is_contraband(item: Dictionary) -> bool:
@@ -178,18 +202,14 @@ func item_load(item: Dictionary) -> int:
 
 
 func item_name(item: Dictionary) -> String:
-	if item.kind == "gear":
-		return get_recipe(item.id).name
-	if item.kind == "potion":
-		return "%s %s" % [QUALITY_NAMES[item.quality], get_recipe(item.id).name]
-	return INGREDIENTS[item.id].name
+	return INGREDIENTS[item.id].name if item.kind == "ingredient" else get_recipe(item.id).name
 
 
-## The name plus what the skill check gave it.
+## The name plus its star rating.
 func item_title(item: Dictionary) -> String:
-	if item.kind == "ingredient" or not get_recipe(item.id).has("levels"):
+	if not item.has("quality"):
 		return item_name(item)
-	return "%s, %s" % [item_name(item), get_recipe(item.id).level_text % _short(item_level(item))]
+	return "%s %s" % [item_name(item), stars(item.quality)]
 
 
 func item_color(item: Dictionary) -> Color:

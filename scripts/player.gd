@@ -7,6 +7,8 @@ const WALK_SPEED := 5.0
 const SNEAK_SPEED := 2.4
 ## Guards chase at 5.5.
 const SWIFT_SPEED := 8.0
+## On ice, speed and direction change only this fast, in m/s per second.
+const ICE_GRIP := 4.0
 const THROW_DISTANCE := 9.0
 const DROP_DISTANCE := 0.8
 const BANG_SNAP := preload("res://scenes/bang_snap.tscn")
@@ -14,6 +16,7 @@ const PACK_SLOTS := 6
 const INTERACT_RADIUS := 2.2
 ## Extra reach the server allows, to absorb network delay.
 const REACH_TOLERANCE := 2.0
+const TAKEDOWN_TOLERANCE := 0.7
 ## The facing holds still while the mouse is this close, to avoid spinning.
 const AIM_DEADZONE := 0.5
 const STEP_LENGTH := 1.8
@@ -21,6 +24,10 @@ const FOOTSTEP_RADIUS := 3.5
 const BASE_QUOTA := 2
 const MAX_QUOTA := 5
 const DUNGEON_SPAWN := Vector3(0.0, 0.0, -70.0)
+## How far in front metal balls land.
+const SCATTER_DISTANCE := 1.2
+const OUTFIT_NAMES := ["usual clothes", "disguise"]
+const DISGUISE_COLORS := [Color(0.72, 0.66, 0.5), Color(0.55, 0.6, 0.66), Color(0.66, 0.5, 0.52), Color(0.5, 0.6, 0.48)]
 const COLORS := [Color(0.3, 0.16, 0.36), Color(0.15, 0.4, 0.3), Color(0.6, 0.35, 0.1), Color(0.2, 0.35, 0.6)]
 
 ## Join order, used for colour and spawn position.
@@ -37,6 +44,8 @@ var busy := false
 var swift_time := 0.0
 ## Index of the equipped hotbar slot.
 var equipped := 0
+## Seconds left of holding a guard still. The player cannot act meanwhile.
+var takedown_time := 0.0
 ## The crate this player has open.
 var storage: StorageCrate
 var storage_open := false
@@ -48,11 +57,14 @@ var jailed := false
 var quota := 0
 var delivered := 0
 var arrests := 0
+## Index into OUTFIT_NAMES. Guards recognise outfits, see wanted_key().
+var outfit := 0
 
 ## How loud the player is, from 0 to 1, for the noise gauge. Only kept by the owner.
 var noise := 0.0
 
 var _step_distance := 0.0
+var _shown_outfit := -1
 var _last_position := Vector3.ZERO
 
 @onready var _visual: Node3D = $Visual
@@ -65,22 +77,42 @@ func _ready() -> void:
 	$NameTag.text = "P%d" % (slot + 1)
 	$NameTag.visible = not is_multiplayer_authority()
 	$Facing.visible = is_multiplayer_authority()
+
+
+## Identifies one outfit of one player, for guards and wanted posters.
+func wanted_key(which := outfit) -> String:
+	return "%d:%d" % [get_multiplayer_authority(), which]
+
+
+func outfit_color(which: int) -> Color:
+	return color() if which == 0 else DISGUISE_COLORS[slot % DISGUISE_COLORS.size()]
+
+
+func _wear_outfit() -> void:
+	_shown_outfit = outfit
 	var cloak := StandardMaterial3D.new()
-	cloak.albedo_color = color()
+	cloak.albedo_color = outfit_color(outfit)
 	$Visual/Placeholder/Body.material_override = cloak
 	$Visual/Placeholder/Hat.material_override = cloak
+	# The disguise model is optional.
+	var disguised := outfit == 1 and ModelSlot.LIBRARY.player_disguise != null
+	$Visual/Model.key = "player_disguise" if disguised else "player"
 
 
+## The player's own colour, whatever they wear.
 func color() -> Color:
 	return COLORS[slot % COLORS.size()]
 
 
 func _physics_process(delta: float) -> void:
 	$SwiftGlow.visible = swift
+	if outfit != _shown_outfit:
+		_wear_outfit()
 	# Snaps to the true facing, which is the direction items are thrown.
 	$Facing.rotation.y = net_yaw
 	if is_multiplayer_authority():
 		swift_time = maxf(0.0, swift_time - delta)
+		takedown_time = maxf(0.0, takedown_time - delta)
 		swift = swift_time > 0.0
 		_move_from_input(delta)
 		_update_noise(delta)
@@ -101,15 +133,18 @@ func _physics_process(delta: float) -> void:
 
 func _move_from_input(delta: float) -> void:
 	var direction := Vector3.ZERO
-	if not busy and not Game.over and not Net.loading:
+	if not busy and takedown_time <= 0.0 and not Game.over and not Net.loading:
 		var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		_face_mouse()
 		# Relative to the world, whichever way the player faces.
 		direction = Vector3(input.x, 0.0, input.y)
 	sneaking = Input.is_action_pressed("sneak") and not busy
 	var speed := SNEAK_SPEED if sneaking else SWIFT_SPEED if swift else WALK_SPEED
-	velocity.x = direction.x * speed
-	velocity.z = direction.z * speed
+	var planar := Vector2(direction.x, direction.z) * speed
+	if IceArea.is_ice(get_tree(), global_position):
+		planar = Vector2(velocity.x, velocity.z).move_toward(planar, ICE_GRIP * delta)
+	velocity.x = planar.x
+	velocity.z = planar.y
 	velocity.y = 0.0 if is_on_floor() else velocity.y - 20.0 * delta
 	move_and_slide()
 
@@ -148,7 +183,7 @@ func _make_footsteps(step: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_multiplayer_authority() or busy or Game.over or Net.loading:
+	if not is_multiplayer_authority() or busy or takedown_time > 0.0 or Game.over or Net.loading:
 		return
 	if event.is_action_pressed("interact"):
 		_interact_with_nearest()
@@ -183,8 +218,18 @@ func _use_equipped() -> void:
 		return
 	if Game.is_placeable(item):
 		PlacementSystem.find(get_tree()).place_ghost()
+	elif item.id == "drugged_rag":
+		_try_takedown()
 	else:
 		_request_use.rpc_id(1, equipped, item.id, net_yaw)
+
+
+func _try_takedown() -> void:
+	for guard: Guard in get_tree().get_nodes_in_group("guards"):
+		if guard.can_be_drugged_by(self):
+			_request_takedown.rpc_id(1, equipped, guard.get_path())
+			return
+	Game.say("Get right behind a guard to use the rag.")
 
 
 func _interact_with_nearest() -> void:
@@ -241,16 +286,25 @@ func add_item(item: Dictionary) -> bool:
 
 func has_ingredients(needs: Array) -> bool:
 	return needs.all(func(id):
-		return pack.filter(func(i): return i.kind == "ingredient" and i.id == id).size() >= needs.count(id))
+		return pack.filter(func(item): return _is_material(item, id)).size() >= needs.count(id))
+
+
+## Recipes can use ingredients and potions.
+func _is_material(item: Dictionary, id: String) -> bool:
+	return item.kind != "gear" and item.id == id
 
 
 func remove_ingredients(needs: Array) -> void:
 	var remaining := pack.duplicate()
 	for id in needs:
+		# Use up the worst potion first.
+		var worst := -1
 		for i in remaining.size():
-			if remaining[i].kind == "ingredient" and remaining[i].id == id:
-				remaining.remove_at(i)
-				break
+			if _is_material(remaining[i], id) and (worst < 0 \
+					or remaining[i].get("quality", 0) < remaining[worst].get("quality", 0)):
+				worst = i
+		if worst >= 0:
+			remaining.remove_at(worst)
 	pack = remaining
 
 
@@ -323,8 +377,8 @@ func _request_use(index: int, id: String, yaw: float) -> void:
 	if not multiplayer.is_server() or Game.over \
 			or multiplayer.get_remote_sender_id() != get_multiplayer_authority():
 		return
-	# Placeables go through the PlacementSystem instead.
-	if Game.get_recipe(id).has("scene"):
+	# Placeables go through the PlacementSystem, and the rag through _request_takedown.
+	if Game.get_recipe(id).has("scene") or id == "drugged_rag":
 		return
 	var item := take_gear(index, id)
 	if item.is_empty():
@@ -334,6 +388,27 @@ func _request_use(index: int, id: String, yaw: float) -> void:
 			_start_swift.rpc_id(get_multiplayer_authority(), Game.item_level(item))
 		"snaps":
 			_show_throw.rpc(global_position + Vector3.UP, _landing_point(yaw), Game.item_level(item))
+		"metal_balls":
+			BallSpawner.find(get_tree()).scatter(_landing_point(yaw, SCATTER_DISTANCE), Game.item_level(item))
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_takedown(index: int, path: NodePath) -> void:
+	if not multiplayer.is_server() or Game.over \
+			or multiplayer.get_remote_sender_id() != get_multiplayer_authority():
+		return
+	var guard := get_node_or_null(path) as Guard
+	if guard == null or index < 0 or index >= pack.size() or pack[index].id != "drugged_rag" \
+			or not guard.can_be_drugged_by(self, TAKEDOWN_TOLERANCE):
+		return
+	guard.start_drugging(self, index)
+	_start_takedown.rpc_id(get_multiplayer_authority())
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _start_takedown() -> void:
+	if multiplayer.get_remote_sender_id() == 1:
+		takedown_time = Guard.DRUG_TIME
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -383,6 +458,8 @@ func deliver(count: int) -> void:
 	if delivered >= quota:
 		pack = []
 		jailed = false
+		# The debt for this outfit is paid.
+		Barracks.find(get_tree()).forget(wanted_key())
 		_send_to(spawn_point)
 		Game.tell(self, "The king is satisfied. You are free, for now.")
 
@@ -391,6 +468,7 @@ func reset() -> void:
 	pack = []
 	jailed = false
 	arrests = 0
+	outfit = 0
 	_send_to(spawn_point)
 
 
@@ -408,10 +486,11 @@ func _teleport(point: Vector3) -> void:
 	close_storage()
 	velocity = Vector3.ZERO
 	swift_time = 0.0
+	takedown_time = 0.0
 	global_position = point
 	net_position = point
 
 
 func _mcp_state() -> Dictionary:
 	return {"pack": pack, "load": contraband_load(), "sneaking": sneaking, "busy": busy, "equipped": equipped, "swift_time": swift_time,
-		"jailed": jailed, "delivered": delivered, "quota": quota, "gold": Game.gold, "over": Game.over}
+		"jailed": jailed, "outfit": outfit, "delivered": delivered, "quota": quota, "gold": Game.gold, "over": Game.over}

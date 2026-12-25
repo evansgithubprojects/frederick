@@ -64,6 +64,19 @@ func _draw_item(slot: Rect2, item: Dictionary, font: Font) -> void:
 		"wood":
 			for y: float in [-9.0, 0.0, 9.0]:
 				draw_rect(Rect2(center + Vector2(-16.0, y - 3.5), Vector2(32.0, 7.0)), color.darkened(absf(y) / 40.0))
+		"ore":
+			draw_circle(center + Vector2(-5.0, 4.0), 9.0, color.darkened(0.3))
+			draw_circle(center + Vector2(6.0, 3.0), 8.0, color.darkened(0.15))
+			draw_circle(center + Vector2(0.0, -5.0), 8.0, color)
+		"bar":
+			draw_colored_polygon(PackedVector2Array([center + Vector2(-17.0, 8.0), center + Vector2(-11.0, -7.0),
+				center + Vector2(11.0, -7.0), center + Vector2(17.0, 8.0)]), color)
+		"rag":
+			draw_colored_polygon(PackedVector2Array([center + Vector2(-14.0, -10.0), center + Vector2(12.0, -13.0),
+				center + Vector2(15.0, 9.0), center + Vector2(3.0, 5.0), center + Vector2(-9.0, 13.0)]), color)
+		"balls":
+			for offset: Vector2 in [Vector2(-10.0, 6.0), Vector2(2.0, 8.0), Vector2(11.0, 1.0), Vector2(-3.0, -4.0), Vector2(6.0, -9.0)]:
+				draw_circle(center + offset, 5.0, color)
 		"snaps":
 			for offset: Vector2 in [Vector2(-8.0, 5.0), Vector2(8.0, 5.0), Vector2(0.0, -7.0)]:
 				draw_circle(center + offset, 7.0, color)
@@ -75,9 +88,9 @@ func _draw_item(slot: Rect2, item: Dictionary, font: Font) -> void:
 		_:
 			draw_rect(Rect2(center + Vector2(-4.0, -18.0), Vector2(8.0, 12.0)), color.lightened(0.5))
 			draw_circle(center + Vector2(0.0, 3.0), 13.0, color)
-	# One dot per good hit in the skill check.
-	for pip in item.get("quality", 0):
-		draw_circle(slot.position + Vector2(22.0 + pip * 8.0, 8.0), 2.5, Color.WHITE)
+	if item.has("quality"):
+		for i in Game.MAX_QUALITY:
+			_draw_star(slot.position + Vector2(20.0 + i * 11.0, 9.0), i < item.quality)
 	if item.has("count"):
 		draw_string(font, slot.end - Vector2(24.0, 6.0), "x%d" % item.count, HORIZONTAL_ALIGNMENT_RIGHT, 20.0, 14)
 	var price := Game.sell_price(item)
@@ -88,3 +101,10 @@ func _draw_item(slot: Rect2, item: Dictionary, font: Font) -> void:
 	if Game.item_load(item) > 0:
 		var corner := Vector2(slot.end.x, slot.position.y)
 		draw_colored_polygon([corner, corner + Vector2(-13.0, 0.0), corner + Vector2(0.0, 13.0)], Color(0.95, 0.2, 0.15))
+
+
+func _draw_star(center: Vector2, earned: bool) -> void:
+	var points := PackedVector2Array()
+	for i in 10:
+		points.append(center + Vector2.UP.rotated(i * PI / 5.0) * (5.5 if i % 2 == 0 else 2.4))
+	draw_colored_polygon(points, Color(1.0, 0.85, 0.3) if earned else Color(0.35, 0.38, 0.46))

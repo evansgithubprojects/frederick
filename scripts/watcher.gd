@@ -11,7 +11,8 @@ extends CharacterBody3D
 ## `suspicion` is a meter from 0 to 1, shown as a "?" that fills up. Only the sight of
 ## contraband fills it. A full meter means ALERT. Noise makes them come and look, no more.
 
-enum State { PATROL, LOOK, INVESTIGATE, ALERT }
+## The last two mean lying on the ground, noticing nothing. Only guards use them.
+enum State { PATROL, LOOK, INVESTIGATE, ALERT, PRONE, DRUGGED }
 
 const INVESTIGATE_SUSPICION := 0.6
 ## A glimpse that filled less than this is shrugged off.
@@ -36,6 +37,12 @@ const SEARCH_RADIUS := 4.0
 const RECOGNISE_DEGREES := 64.0
 const EYE := Vector3(0.0, 1.5, 0.0)
 const CONE_SEGMENTS := 20
+## The cone casts many rays, so it is redrawn only every few physics ticks and near the camera.
+const CONE_TICKS := 3
+const CONE_DRAW_DISTANCE := 60.0
+## A moving target gets a new path when it has gone this far, or after this many seconds.
+const REPATH_DISTANCE := 0.5
+const REPATH_TIME := 0.2
 
 @export var patrol: PackedVector3Array
 @export var pause_time := 1.5
@@ -58,6 +65,8 @@ var net_yaw := 0.0
 var focus := Vector3.ZERO
 
 var _state_time := 0.0
+## Seconds left on the ground.
+var _down_time := 0.0
 var _search_time := 0.0
 ## True once an innocent player was seen at the current disturbance.
 var _explained := false
@@ -68,6 +77,9 @@ var _home: Vector3
 var _home_yaw: float
 var _waypoint := 0
 var _pause := 0.0
+var _path_age := 0.0
+var _cone_ticks := 0
+var _cone_state := -1
 var _cone_mesh := ImmediateMesh.new()
 var _cone_material := StandardMaterial3D.new()
 
@@ -85,6 +97,8 @@ func _ready() -> void:
 	_home_yaw = rotation.y
 	net_position = global_position
 	net_yaw = rotation.y
+	# Spread the redraws of different watchers over different ticks.
+	_cone_ticks = get_index() % CONE_TICKS
 	_cone_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_cone_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_cone_material.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -121,8 +135,12 @@ func calm_down() -> void:
 	_enter(State.PATROL)
 
 
+func is_down() -> bool:
+	return state == State.PRONE or state == State.DRUGGED
+
+
 func hear(point: Vector3, radius: float) -> void:
-	if Game.over or Net.loading or not _can_hear(point, radius):
+	if is_down() or Game.over or Net.loading or not _can_hear(point, radius):
 		return
 	if state != State.ALERT:
 		if point.distance_to(focus) > SEARCH_RADIUS:
@@ -160,6 +178,11 @@ func _enter(new_state: State) -> void:
 
 func _think(delta: float) -> void:
 	_state_time += delta
+	if is_down():
+		_down_time -= delta
+		if _down_time <= 0.0:
+			_on_got_up(state)
+		return
 	var suspect := _visible_suspect()
 	if state == State.ALERT:
 		_alert_tick(suspect, delta)
@@ -189,6 +212,11 @@ func _think(delta: float) -> void:
 			_look(suspect, delta)
 		State.INVESTIGATE:
 			_investigate(suspect, delta)
+
+
+## Overridden: back on their feet after being PRONE or DRUGGED.
+func _on_got_up(_was: State) -> void:
+	calm_down()
 
 
 func _look(suspect: Player, delta: float) -> void:
@@ -233,7 +261,7 @@ func _on_dismissed() -> void:
 ## True when a player with nothing illegal is seen at the spot that drew attention.
 func _sees_harmless_cause() -> bool:
 	for player: Player in get_tree().get_nodes_in_group("player"):
-		if player.contraband_load() == 0 \
+		if not _is_suspect(player) \
 				and _in_view(player, sight_range, maxf(sight_degrees, RECOGNISE_DEGREES)) \
 				and player.global_position.distance_to(focus) < SEARCH_RADIUS:
 			return true
@@ -250,28 +278,45 @@ func _fill_time(suspect: Player) -> float:
 	return time * (SNEAK_FILL_FACTOR if suspect.sneaking else 1.0)
 
 
+## Overridden: guards also suspect players they are after.
+func _is_suspect(player: Player) -> bool:
+	return player.contraband_load() > 0
+
+
 func _visible_suspect() -> Player:
 	var best: Player = null
 	for player: Player in get_tree().get_nodes_in_group("player"):
-		if player.contraband_load() > 0 and can_see(player):
+		if _is_suspect(player) and can_see(player):
 			if best == null or _flat_distance(player.global_position) < _flat_distance(best.global_position):
 				best = player
 	return best
 
 
 func can_see(player: Player) -> bool:
+	if is_down():
+		return false
 	if state == State.ALERT:
 		return _in_view(player, alert_sight_range, alert_sight_degrees)
 	return _in_view(player, sight_range, sight_degrees)
 
 
-func _in_view(player: Player, view_range: float, degrees: float) -> bool:
-	var offset := player.global_position - global_position
+## Ignores walls.
+func _is_point_in_cone(point: Vector3) -> bool:
+	if state == State.ALERT:
+		return _is_in_arc(point, alert_sight_range, alert_sight_degrees)
+	return _is_in_arc(point, sight_range, sight_degrees)
+
+
+func _is_in_arc(point: Vector3, view_range: float, degrees: float) -> bool:
+	var offset := point - global_position
 	offset.y = 0.0
 	if offset.length() > view_range:
 		return false
-	var half_angle := deg_to_rad(degrees) / 2.0
-	if offset.length() > 0.5 and (-global_basis.z).angle_to(offset) > half_angle:
+	return offset.length() <= 0.5 or (-global_basis.z).angle_to(offset) <= deg_to_rad(degrees) / 2.0
+
+
+func _in_view(player: Player, view_range: float, degrees: float) -> bool:
+	if not _is_in_arc(player.global_position, view_range, degrees):
 		return false
 	var target := player.global_position + Vector3.UP * (0.6 if player.sneaking else 1.3)
 	return _raycast(global_position + EYE, target).is_empty()
@@ -297,16 +342,24 @@ func _stand_watch(delta: float) -> void:
 
 
 func _move_to(target: Vector3, speed: float, delta: float) -> void:
-	if not _agent.target_position.is_equal_approx(target):
+	_path_age += delta
+	var moved := _agent.target_position.distance_to(target)
+	if moved > REPATH_DISTANCE or (moved > 0.01 and _path_age > REPATH_TIME):
 		_agent.target_position = target
+		_path_age = 0.0
 	var direction := _agent.get_next_path_position() - global_position
 	direction.y = 0.0
 	if direction.length() < 0.05:
 		return
-	direction = direction.normalized()
+	direction = _steer(direction.normalized(), delta)
 	velocity.x = direction.x * speed
 	velocity.z = direction.z * speed
 	_face(direction, delta)
+
+
+## Overridden: adjust the walking direction, for example to avoid something.
+func _steer(direction: Vector3, _delta: float) -> Vector3:
+	return direction
 
 
 func _face(direction: Vector3, delta: float) -> void:
@@ -329,12 +382,26 @@ func alert_text() -> String:
 
 
 func _update_visuals(speed: float) -> void:
+	$Visual.rotation.x = lerpf($Visual.rotation.x, PI / 2.0 if is_down() else 0.0, 0.2)
 	$Visual/Model.play("idle" if speed < 0.1 else "walk" if speed < 3.5 else "run")
-	var color: Color = [Color(1.0, 0.95, 0.7), Color(1.0, 0.85, 0.2), Color(1.0, 0.5, 0.1), Color(1.0, 0.1, 0.1)][state]
+	var color: Color = [Color(1.0, 0.95, 0.7), Color(1.0, 0.85, 0.2), Color(1.0, 0.5, 0.1), Color(1.0, 0.1, 0.1),
+		Color.WHITE, Color.WHITE][state]
 	color = color.lerp(Color(1.0, 0.1, 0.1), suspicion)
 	color.a = 0.3
 	_cone_material.albedo_color = color
 
+	_cone_ticks -= 1
+	if _cone_ticks <= 0 or _cone_state != state:
+		_cone_ticks = CONE_TICKS
+		_cone_state = state
+		_draw_cone()
+
+
+func _draw_cone() -> void:
+	var camera := get_viewport().get_camera_3d()
+	_cone.visible = camera != null and not is_down() and camera.global_position.distance_to(global_position) < CONE_DRAW_DISTANCE
+	if not _cone.visible:
+		return
 	var view_range := alert_sight_range if state == State.ALERT else sight_range
 	var half_angle := deg_to_rad(alert_sight_degrees if state == State.ALERT else sight_degrees) / 2.0
 	_cone_mesh.clear_surfaces()

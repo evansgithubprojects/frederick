@@ -72,6 +72,17 @@ func _make_props() -> Node3D:
 	alert.position = Vector3(0.0, 2.0, 0.0)
 	props.add_child(alert)
 
+	# Every guard hides one of these until they know the player's outfit.
+	var guard: Node = load("res://scenes/guard.tscn").instantiate()
+	var ring: Node3D = guard.get_node("Ring")
+	guard.remove_child(ring)
+	guard.free()
+	ring.visible = true
+	props.add_child(ring)
+	var balls := PlacementSystem.take_visual("res://scenes/metal_balls.tscn")
+	balls.position = Vector3(0.0, 0.0, 1.0)
+	props.add_child(balls)
+
 	var x := -3.0
 	for recipe in Game.RECIPES:
 		if not recipe.has("scene"):

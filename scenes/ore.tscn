@@ -1,0 +1,66 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/plant.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="SceneReplicationConfig" id="net"]
+properties/0/path = NodePath(".:ripe")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="dark"]
+albedo_color = Color(0.24, 0.25, 0.3, 1)
+roughness = 0.95
+
+[sub_resource type="SphereMesh" id="base"]
+radius = 0.75
+height = 0.9
+radial_segments = 7
+rings = 3
+material = SubResource("dark")
+
+[sub_resource type="SphereMesh" id="lump"]
+radius = 0.2
+height = 0.34
+radial_segments = 6
+rings = 3
+
+[node name="OreDeposit" type="Node3D" groups=["interactable", "plants"]]
+script = ExtResource("s")
+ingredient = "ore"
+regrow_time = 45.0
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("net")
+
+[node name="Base" type="MeshInstance3D" parent="."]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.1, 0)
+mesh = SubResource("base")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Placeholder" type="Node3D" parent="Visual"]
+
+[node name="Model" type="Node3D" parent="Visual" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+script = ExtResource("slot")
+key = ""
+size = Vector3(1, 0.8, 1)
+placeholders = [NodePath("../Placeholder")]
+
+[node name="Lump0" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.1000, 0, 0.0000, 0, 1.1, 0, -0.0000, 0, 1.1000, -0.3, 0.45, 0.3)
+mesh = SubResource("lump")
+
+[node name="Lump1" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(0.7660, 0, 0.6428, 0, 1, 0, -0.6428, 0, 0.7660, 0.32, 0.42, 0.28)
+mesh = SubResource("lump")
+
+[node name="Lump2" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(0.2084, 0, 1.1818, 0, 1.2, 0, -1.1818, 0, 0.2084, 0, 0.6, -0.05)
+mesh = SubResource("lump")
+
+[node name="Lump3" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(-0.4000, 0, 0.6928, 0, 0.8, 0, -0.6928, 0, -0.4000, 0.1, 0.25, 0.65)
+mesh = SubResource("lump")
+

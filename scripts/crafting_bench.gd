@@ -30,8 +30,8 @@ var _columns: Array = []
 
 
 func work_text() -> String:
-	return "%s\nNail %d / %d    %s\nClick each nail before its ring closes" % [
-		recipe.name, hit + 1, NAIL_RADII.size(), Game.quality_preview(recipe, good_hits)]
+	return "%s\nNail %d / %d\n%s\nClick each nail before its ring closes" % [
+		recipe.name, hit + 1, NAIL_RADII.size(), Game.quality_progress(good_hits)]
 
 
 func bar_height() -> float:

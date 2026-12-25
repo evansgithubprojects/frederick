@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="BoxMesh" id="cloth"]
+size = Vector3(0.8, 0.1, 0.6)
+
+[node name="Rag" type="Node3D"]
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Placeholder" type="Node3D" parent="Visual"]
+
+[node name="Model" type="Node3D" parent="Visual" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+script = ExtResource("slot")
+key = "rag"
+size = Vector3(0.8, 0.2, 0.6)
+placeholders = [NodePath("../Placeholder")]
+
+[node name="Fold0" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0.05, 0)
+mesh = SubResource("cloth")
+
+[node name="Fold1" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(0.7518, 0, 0.2736, 0, 0.8, 0, -0.2736, 0, 0.7518, 0.05, 0.14, 0)
+mesh = SubResource("cloth")
+

@@ -60,6 +60,8 @@ func _alert_tick(_suspect: Player, delta: float) -> void:
 func _nearest_guard() -> Guard:
 	var best: Guard = null
 	for guard: Guard in get_tree().get_nodes_in_group("guards"):
+		if guard.is_down():
+			continue
 		if best == null or _flat_distance(guard.global_position) < _flat_distance(best.global_position):
 			best = guard
 	return best

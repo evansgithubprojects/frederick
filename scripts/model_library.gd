@@ -9,6 +9,10 @@ extends Resource
 	set(value):
 		player = value
 		emit_changed()
+@export var player_disguise: PackedScene:
+	set(value):
+		player_disguise = value
+		emit_changed()
 @export var guard: PackedScene:
 	set(value):
 		guard = value
@@ -46,6 +50,18 @@ extends Resource
 @export var silverleaf: PackedScene:
 	set(value):
 		silverleaf = value
+		emit_changed()
+@export var ore: PackedScene:
+	set(value):
+		ore = value
+		emit_changed()
+@export var metal_bar: PackedScene:
+	set(value):
+		metal_bar = value
+		emit_changed()
+@export var rag: PackedScene:
+	set(value):
+		rag = value
 		emit_changed()
 
 @export_group("Props")
@@ -101,6 +117,22 @@ extends Resource
 	set(value):
 		low_wall = value
 		emit_changed()
+@export var metal_balls: PackedScene:
+	set(value):
+		metal_balls = value
+		emit_changed()
+@export var smelter: PackedScene:
+	set(value):
+		smelter = value
+		emit_changed()
+@export var wardrobe: PackedScene:
+	set(value):
+		wardrobe = value
+		emit_changed()
+@export var poster_board: PackedScene:
+	set(value):
+		poster_board = value
+		emit_changed()
 
 @export_group("Nature")
 @export var tree: PackedScene:
@@ -110,6 +142,18 @@ extends Resource
 @export var heart_tree: PackedScene:
 	set(value):
 		heart_tree = value
+		emit_changed()
+@export var rock: PackedScene:
+	set(value):
+		rock = value
+		emit_changed()
+@export var fallen_log: PackedScene:
+	set(value):
+		fallen_log = value
+		emit_changed()
+@export var lake: PackedScene:
+	set(value):
+		lake = value
 		emit_changed()
 
 @export_group("Buildings")
@@ -124,4 +168,20 @@ extends Resource
 @export var tower: PackedScene:
 	set(value):
 		tower = value
+		emit_changed()
+@export var shop: PackedScene:
+	set(value):
+		shop = value
+		emit_changed()
+@export var shop_roof: PackedScene:
+	set(value):
+		shop_roof = value
+		emit_changed()
+@export var barracks: PackedScene:
+	set(value):
+		barracks = value
+		emit_changed()
+@export var barracks_roof: PackedScene:
+	set(value):
+		barracks_roof = value
 		emit_changed()
