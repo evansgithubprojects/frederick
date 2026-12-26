@@ -24,10 +24,6 @@ const FOOTSTEP_RADIUS := 3.5
 const BASE_QUOTA := 2
 const MAX_QUOTA := 5
 const DUNGEON_SPAWN := Vector3(0.0, 0.0, -70.0)
-## Just outside the door of the alchemy shop, where freed prisoners return.
-const RELEASE_SPAWN := Vector3(-8.4, 0.0, -25.5)
-## Lines players up along the shop wall, away from the yard, so they do not overlap.
-const RELEASE_SPACING := Vector3(0.0, 0.0, -1.5)
 ## How far in front metal balls land.
 const SCATTER_DISTANCE := 1.2
 const OUTFIT_NAMES := ["usual clothes", "disguise"]
@@ -464,7 +460,7 @@ func deliver(count: int) -> void:
 		jailed = false
 		# The debt for this outfit is paid.
 		Barracks.find(get_tree()).forget(wanted_key())
-		_send_to(RELEASE_SPAWN + RELEASE_SPACING * slot)
+		_send_to(spawn_point)
 		Game.tell(self, "The king is satisfied. You are free, for now.")
 
 

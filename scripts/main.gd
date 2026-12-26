@@ -2,8 +2,11 @@ extends Node3D
 ## The level. Opens the session, then the server spawns one Player per peer.
 
 const PLAYER := preload("res://scenes/player.tscn")
-## The open floor inside the alchemy shop.
-const SPAWN := Vector3(-14.5, 0.0, -25.5)
+## Just outside the door of the alchemy shop. Everyone starts, restarts and returns from the
+## dungeon here.
+const SPAWN := Vector3(-8.4, 0.0, -25.5)
+## Lines players up along the shop wall, away from the yard, so they do not overlap.
+const SPAWN_SPACING := Vector3(0.0, 0.0, -1.5)
 
 @onready var _spawner: MultiplayerSpawner = $PlayerSpawner
 
@@ -85,7 +88,7 @@ func _create_player(data: Dictionary) -> Node:
 	var player: Player = PLAYER.instantiate()
 	player.name = str(data.id)
 	player.slot = data.slot
-	player.spawn_point = SPAWN + Vector3(1.5 * (data.slot % 2), 0.0, 1.5 * (data.slot / 2))
+	player.spawn_point = SPAWN + SPAWN_SPACING * data.slot
 	player.set_multiplayer_authority(data.id)
 	player.get_node("ServerSync").set_multiplayer_authority(1)
 	return player
