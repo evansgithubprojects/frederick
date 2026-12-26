@@ -2,7 +2,8 @@ extends Node3D
 ## The level. Opens the session, then the server spawns one Player per peer.
 
 const PLAYER := preload("res://scenes/player.tscn")
-const SPAWN := Vector3(-5.0, 0.0, 18.0)
+## The open floor inside the alchemy shop.
+const SPAWN := Vector3(-14.5, 0.0, -25.5)
 
 @onready var _spawner: MultiplayerSpawner = $PlayerSpawner
 
@@ -29,7 +30,7 @@ func is_prepared() -> bool:
 
 ## Called when the loading screen lifts.
 func begin_play() -> void:
-	Game.say("Gather ingredients, then slip past the guards to the cauldron.")
+	Game.say("Slip out past the guards, gather ingredients, and sneak them back to the cauldron.")
 
 
 func _process(_delta: float) -> void:
