@@ -1,12 +1,17 @@
 extends NavigationRegion3D
 ## Bakes the guards' navmesh. The level geometry is read once; placed objects are added as
 ## obstructions, so placing something only needs a quick rebake in the background.
+##
+## The first bake happens before anything is placed. It is kept on a map of its own, the open
+## map, which tells guards where the way would be if nothing blocked it.
 
 var _source := NavigationMeshSourceGeometryData3D.new()
 var _ready_to_bake := false
 var _baking := false
 var _outdated := false
 var _has_mesh := false
+var _open_map := RID()
+var _open_region := RID()
 
 
 func _ready() -> void:
@@ -49,7 +54,33 @@ func refresh() -> void:
 
 func _on_baked(mesh: NavigationMesh) -> void:
 	_baking = false
+	if not _open_map.is_valid():
+		_make_open_map(mesh)
 	navigation_mesh = mesh
 	_has_mesh = true
 	if _outdated:
 		refresh()
+
+
+func _exit_tree() -> void:
+	if _open_map.is_valid():
+		NavigationServer3D.free_rid(_open_region)
+		NavigationServer3D.free_rid(_open_map)
+
+
+## The way from one point to another as if nothing had been placed.
+func open_path(from: Vector3, to: Vector3) -> PackedVector3Array:
+	return NavigationServer3D.map_get_path(_open_map, from, to, true)
+
+
+func _make_open_map(mesh: NavigationMesh) -> void:
+	_open_map = NavigationServer3D.map_create()
+	NavigationServer3D.map_set_cell_size(_open_map, mesh.cell_size)
+	NavigationServer3D.map_set_cell_height(_open_map, mesh.cell_height)
+	NavigationServer3D.map_set_use_async_iterations(_open_map, false)
+	NavigationServer3D.map_set_active(_open_map, true)
+	_open_region = NavigationServer3D.region_create()
+	NavigationServer3D.region_set_use_async_iterations(_open_region, false)
+	NavigationServer3D.region_set_transform(_open_region, global_transform)
+	NavigationServer3D.region_set_navigation_mesh(_open_region, mesh)
+	NavigationServer3D.region_set_map(_open_region, _open_map)

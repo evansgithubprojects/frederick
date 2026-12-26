@@ -75,5 +75,6 @@ func _next_stir() -> void:
 
 @rpc("any_peer", "call_local", "reliable")
 func _report_clang() -> void:
-	if multiplayer.is_server() and _sessions.has(multiplayer.get_remote_sender_id()):
-		Watcher.make_noise(get_tree(), global_position, CLANG_RADIUS)
+	var peer_id := multiplayer.get_remote_sender_id()
+	if multiplayer.is_server() and _sessions.has(peer_id):
+		Watcher.make_noise(get_tree(), global_position, CLANG_RADIUS, Net.get_player(peer_id))

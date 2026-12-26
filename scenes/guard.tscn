@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/drugging.tscn" id="drugging"]
 [ext_resource type="Script" path="res://scripts/guard.gd" id="s"]
 [ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
 
@@ -152,3 +153,6 @@ path_height_offset = 0.5
 path_desired_distance = 0.6
 target_desired_distance = 0.3
 
+[node name="Drugging" parent="." instance=ExtResource("drugging")]
+from_behind = true
+success_text = "The guard passes out and will remember nobody."

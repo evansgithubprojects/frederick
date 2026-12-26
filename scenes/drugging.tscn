@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/drugging.gd" id="s"]
+
+[sub_resource type="SceneReplicationConfig" id="net"]
+properties/0/path = NodePath(".:asleep")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+
+[node name="Drugging" type="Node"]
+script = ExtResource("s")
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("net")

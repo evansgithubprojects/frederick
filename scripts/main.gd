@@ -57,6 +57,9 @@ func restart() -> void:
 	ItemDrops.find(get_tree()).clear()
 	BallSpawner.find(get_tree()).clear()
 	Barracks.find(get_tree()).reset()
+	get_tree().call_group("smelters", "reset")
+	get_tree().call_group("horses", "reset")
+	$Buyer.reset()
 
 
 func _on_peer_connected(id: int) -> void:
@@ -91,4 +94,5 @@ func _create_player(data: Dictionary) -> Node:
 	player.spawn_point = SPAWN + SPAWN_SPACING * data.slot
 	player.set_multiplayer_authority(data.id)
 	player.get_node("ServerSync").set_multiplayer_authority(1)
+	player.get_node("Drugging").set_multiplayer_authority(1)
 	return player

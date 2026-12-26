@@ -40,6 +40,17 @@ func interact(_player: Player) -> void:
 	pass
 
 
+## Overridden: items that spill out when a guard smashes this.
+func contents() -> Array:
+	return []
+
+
+## True if a point on the ground is on this object, or this close to it.
+func is_near(point: Vector3, margin: float) -> bool:
+	var local := to_local(point)
+	return absf(local.x) < size.x / 2.0 + margin and absf(local.z) < size.z / 2.0 + margin
+
+
 ## Ground corners in world space.
 func footprint() -> PackedVector3Array:
 	return corners(size, global_transform)

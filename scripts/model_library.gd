@@ -29,6 +29,10 @@ extends Resource
 	set(value):
 		clerk = value
 		emit_changed()
+@export var horse: PackedScene:
+	set(value):
+		horse = value
+		emit_changed()
 
 @export_group("Ingredients")
 @export var frostcap: PackedScene:
@@ -133,6 +137,10 @@ extends Resource
 	set(value):
 		poster_board = value
 		emit_changed()
+@export var campfire: PackedScene:
+	set(value):
+		campfire = value
+		emit_changed()
 
 @export_group("Nature")
 @export var tree: PackedScene:
@@ -164,6 +172,10 @@ extends Resource
 @export var stable: PackedScene:
 	set(value):
 		stable = value
+		emit_changed()
+@export var stable_roof: PackedScene:
+	set(value):
+		stable_roof = value
 		emit_changed()
 @export var tower: PackedScene:
 	set(value):

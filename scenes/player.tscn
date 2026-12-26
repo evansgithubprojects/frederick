@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/drugging.tscn" id="drugging"]
 [ext_resource type="Script" path="res://scripts/player.gd" id="s"]
 [ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
 
@@ -135,3 +136,5 @@ size = Vector3(1, 1.8, 1)
 yaw_degrees = 180.0
 placeholders = [NodePath("../Placeholder")]
 
+[node name="Drugging" parent="." instance=ExtResource("drugging")]
+success_text = "Your teammate passes out. Hopefully that was the plan."

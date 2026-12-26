@@ -7,6 +7,8 @@ const WALK_SPEED := 5.0
 const SNEAK_SPEED := 2.4
 ## Guards chase at 5.5.
 const SWIFT_SPEED := 8.0
+## On a horse. Guards on horses do 8.
+const RIDE_SPEED := 9.0
 ## On ice, speed and direction change only this fast, in m/s per second.
 const ICE_GRIP := 4.0
 const THROW_DISTANCE := 9.0
@@ -21,6 +23,8 @@ const TAKEDOWN_TOLERANCE := 0.7
 const AIM_DEADZONE := 0.5
 const STEP_LENGTH := 1.8
 const FOOTSTEP_RADIUS := 3.5
+const HOOF_STEP_LENGTH := 3.0
+const HOOFBEAT_RADIUS := 9.0
 const BASE_QUOTA := 2
 const MAX_QUOTA := 5
 const DUNGEON_SPAWN := Vector3(0.0, 0.0, -70.0)
@@ -106,6 +110,8 @@ func color() -> Color:
 
 func _physics_process(delta: float) -> void:
 	$SwiftGlow.visible = swift
+	var riding := is_riding()
+	_visual.position.y = Horse.SADDLE_HEIGHT if riding else 0.0
 	if outfit != _shown_outfit:
 		_wear_outfit()
 	# Snaps to the true facing, which is the direction items are thrown.
@@ -114,6 +120,8 @@ func _physics_process(delta: float) -> void:
 		swift_time = maxf(0.0, swift_time - delta)
 		takedown_time = maxf(0.0, takedown_time - delta)
 		swift = swift_time > 0.0
+		if is_asleep() and busy:
+			_nod_off()
 		_move_from_input(delta)
 		_update_noise(delta)
 		net_position = global_position
@@ -126,20 +134,26 @@ func _physics_process(delta: float) -> void:
 	_last_position = global_position
 	_visual.rotation.y = lerp_angle(_visual.rotation.y, net_yaw, minf(1.0, 12.0 * delta))
 	_visual.scale.y = move_toward(_visual.scale.y, 0.65 if sneaking else 1.0, 3.0 * delta)
-	$Visual/Model.play("idle" if step < 0.5 * delta else "walk" if sneaking else "run")
+	_visual.rotation.x = lerpf(_visual.rotation.x, PI / 2.0 if is_asleep() else 0.0, 0.2)
+	$Visual/Model.play("idle" if riding or step < 0.5 * delta else "walk" if sneaking else "run")
 	if multiplayer.is_server():
-		_make_footsteps(step)
+		_make_footsteps(step, riding)
+
+
+func is_riding() -> bool:
+	return Horse.ridden_by(self) != null
 
 
 func _move_from_input(delta: float) -> void:
 	var direction := Vector3.ZERO
-	if not busy and takedown_time <= 0.0 and not Game.over and not Net.loading:
+	if not busy and takedown_time <= 0.0 and not is_asleep() and not Game.over and not Net.loading:
 		var input := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 		_face_mouse()
 		# Relative to the world, whichever way the player faces.
 		direction = Vector3(input.x, 0.0, input.y)
-	sneaking = Input.is_action_pressed("sneak") and not busy
-	var speed := SNEAK_SPEED if sneaking else SWIFT_SPEED if swift else WALK_SPEED
+	var riding := is_riding()
+	sneaking = Input.is_action_pressed("sneak") and not busy and not riding
+	var speed := RIDE_SPEED if riding else SNEAK_SPEED if sneaking else SWIFT_SPEED if swift else WALK_SPEED
 	var planar := Vector2(direction.x, direction.z) * speed
 	if IceArea.is_ice(get_tree(), global_position):
 		planar = Vector2(velocity.x, velocity.z).move_toward(planar, ICE_GRIP * delta)
@@ -152,7 +166,7 @@ func _move_from_input(delta: float) -> void:
 ## Quick to rise, slower to settle, so a clang stays readable.
 func _update_noise(delta: float) -> void:
 	var moving := Vector2(velocity.x, velocity.z).length() > 0.5
-	var target := 0.0 if not moving else 0.08 if sneaking else 0.5
+	var target := 0.0 if not moving else 0.08 if sneaking else 0.9 if is_riding() else 0.5
 	noise = move_toward(noise, target, delta * (6.0 if target > noise else 1.2))
 
 
@@ -172,23 +186,31 @@ func ground_point(screen_point: Vector2) -> Vector3:
 	return hit if hit != null else global_position
 
 
-func _make_footsteps(step: float) -> void:
+func _make_footsteps(step: float, riding: bool) -> void:
 	# A step over 1 m is a teleport.
 	if sneaking or step > 1.0:
 		return
 	_step_distance += step
-	if _step_distance >= STEP_LENGTH:
+	if _step_distance >= (HOOF_STEP_LENGTH if riding else STEP_LENGTH):
 		_step_distance = 0.0
-		Watcher.make_noise(get_tree(), global_position, FOOTSTEP_RADIUS)
+		Watcher.make_noise(get_tree(), global_position, HOOFBEAT_RADIUS if riding else FOOTSTEP_RADIUS, self)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not is_multiplayer_authority() or busy or takedown_time > 0.0 or Game.over or Net.loading:
+	if not is_multiplayer_authority() or busy or takedown_time > 0.0 or is_asleep() \
+			or Game.over or Net.loading:
 		return
+	var riding := is_riding()
 	if event.is_action_pressed("interact"):
-		_interact_with_nearest()
+		if riding:
+			_request_dismount.rpc_id(1)
+		else:
+			_interact_with_nearest()
 	elif event.is_action_pressed("use_item"):
-		_use_equipped()
+		if riding:
+			Game.say("Get off the horse first.")
+		else:
+			_use_equipped()
 	elif event.is_action_pressed("drop_item"):
 		var item := equipped_item()
 		if not item.is_empty():
@@ -225,11 +247,37 @@ func _use_equipped() -> void:
 
 
 func _try_takedown() -> void:
-	for guard: Guard in get_tree().get_nodes_in_group("guards"):
-		if guard.can_be_drugged_by(self):
-			_request_takedown.rpc_id(1, equipped, guard.get_path())
-			return
-	Game.say("Get right behind a guard to use the rag.")
+	var victim := Drugging.find_victim(self)
+	if victim:
+		_request_takedown.rpc_id(1, equipped, victim.get_path())
+	else:
+		Game.say("Get right next to someone to use the rag. Guards and rats only from behind.")
+
+
+# --- Asleep. A teammate can do this to you. ---
+
+func is_asleep() -> bool:
+	return $Drugging.asleep
+
+
+func can_be_drugged() -> bool:
+	return not jailed and not is_riding()
+
+
+## Runs on the server.
+func fall_asleep(seconds: float) -> void:
+	get_tree().call_group("stations", "drop_session", get_multiplayer_authority())
+	$Drugging.sleep(seconds)
+	Game.tell(self, "Someone drugged you...")
+
+
+## Whatever the owner had open closes.
+func _nod_off() -> void:
+	get_tree().call_group("stations", "close")
+	close_storage()
+	var conversation := Conversation.find(get_tree())
+	if conversation.is_open():
+		conversation.leave("You fell asleep mid-sentence.")
 
 
 func _interact_with_nearest() -> void:
@@ -243,7 +291,10 @@ func _interact_with_nearest() -> void:
 		_request_interact.rpc_id(1, target.get_path())
 
 
+## Riders have their hands full.
 func nearest_interactable() -> Node3D:
+	if is_riding():
+		return null
 	var best: Node3D = null
 	var best_distance := INTERACT_RADIUS
 	for node: Node3D in get_tree().get_nodes_in_group("interactable"):
@@ -271,8 +322,21 @@ func _request_interact(path: NodePath) -> void:
 		return
 	var target := get_node_or_null(path) as Node3D
 	if target and target.is_in_group("interactable") and not target.has_method("open") \
-			and can_reach(target) and not Game.over:
+			and can_reach(target) and not Game.over and not is_riding():
 		target.interact(self)
+
+
+@rpc("any_peer", "call_local", "reliable")
+func _request_dismount() -> void:
+	if multiplayer.is_server() and multiplayer.get_remote_sender_id() == get_multiplayer_authority():
+		_get_off()
+
+
+## Server only.
+func _get_off() -> void:
+	var horse := Horse.ridden_by(self)
+	if horse:
+		horse.dismount()
 
 
 # --- Pack. Changes are server only. ---
@@ -378,7 +442,7 @@ func _request_use(index: int, id: String, yaw: float) -> void:
 			or multiplayer.get_remote_sender_id() != get_multiplayer_authority():
 		return
 	# Placeables go through the PlacementSystem, and the rag through _request_takedown.
-	if Game.get_recipe(id).has("scene") or id == "drugged_rag":
+	if Game.get_recipe(id).has("scene") or id == "drugged_rag" or is_riding():
 		return
 	var item := take_gear(index, id)
 	if item.is_empty():
@@ -397,18 +461,18 @@ func _request_takedown(index: int, path: NodePath) -> void:
 	if not multiplayer.is_server() or Game.over \
 			or multiplayer.get_remote_sender_id() != get_multiplayer_authority():
 		return
-	var guard := get_node_or_null(path) as Guard
-	if guard == null or index < 0 or index >= pack.size() or pack[index].id != "drugged_rag" \
-			or not guard.can_be_drugged_by(self, TAKEDOWN_TOLERANCE):
+	var victim := get_node_or_null(path) as Drugging
+	if victim == null or index < 0 or index >= pack.size() or pack[index].id != "drugged_rag" \
+			or is_riding() or is_asleep() or not victim.can_be_drugged_by(self, TAKEDOWN_TOLERANCE):
 		return
-	guard.start_drugging(self, index)
+	victim.start(self, index)
 	_start_takedown.rpc_id(get_multiplayer_authority())
 
 
 @rpc("any_peer", "call_local", "reliable")
 func _start_takedown() -> void:
 	if multiplayer.get_remote_sender_id() == 1:
-		takedown_time = Guard.DRUG_TIME
+		takedown_time = Drugging.HOLD_TIME
 
 
 @rpc("any_peer", "call_local", "reliable")
@@ -445,6 +509,8 @@ func _show_throw(from: Vector3, to: Vector3, noise_radius: float) -> void:
 
 func arrest() -> void:
 	arrests += 1
+	var fines := pack.map(Game.fine).filter(func(amount): return amount > 0)
+	var paid := Game.take_gold(fines.reduce(func(sum, amount): return sum + amount, 0))
 	pack = []
 	quota = mini(BASE_QUOTA + arrests - 1, MAX_QUOTA)
 	delivered = 0
@@ -453,7 +519,9 @@ func arrest() -> void:
 	for which in OUTFIT_NAMES.size():
 		Barracks.find(get_tree()).forget(wanted_key(which))
 	_send_to(DUNGEON_SPAWN)
-	Game.tell(self, "Arrested! Brew %d Healing Salves for the king to earn your freedom." % quota)
+	var fined := "" if fines.is_empty() else " Fined %d gold for %d illegal item%s." % [
+		paid, fines.size(), "" if fines.size() == 1 else "s"]
+	Game.tell(self, "Arrested!%s Brew %d perfect Healing Salves for the king to earn your freedom." % [fined, quota])
 
 
 func deliver(count: int) -> void:
@@ -474,6 +542,8 @@ func reset() -> void:
 
 
 func _send_to(point: Vector3) -> void:
+	_get_off()
+	$Drugging.wake()
 	get_tree().call_group("stations", "drop_session", get_multiplayer_authority())
 	_teleport.rpc_id(get_multiplayer_authority(), point)
 

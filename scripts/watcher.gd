@@ -11,9 +11,11 @@ extends CharacterBody3D
 ## `suspicion` is a meter from 0 to 1, shown as a "?" that fills up. Only the sight of
 ## contraband fills it. A full meter means ALERT. Noise makes them come and look, no more.
 
-## Only guards use the last three. PRONE and DRUGGED mean lying on the ground, and CHATTING
+## Only guards use PRONE and CHATTING. PRONE and DRUGGED mean lying on the ground, and CHATTING
 ## means caught up in a conversation. They notice nothing in any of these.
 enum State { PATROL, LOOK, INVESTIGATE, ALERT, PRONE, DRUGGED, CHATTING }
+
+enum Crime { DRUGGING, HORSE_THEFT }
 
 const INVESTIGATE_SUSPICION := 0.6
 ## A glimpse that filled less than this is shrugged off.
@@ -88,9 +90,10 @@ var _cone_material := StandardMaterial3D.new()
 @onready var _cone: MeshInstance3D = $Cone
 
 
-## Alerts every watcher in range. Call on the server.
-static func make_noise(tree: SceneTree, point: Vector3, radius: float) -> void:
-	tree.call_group("watchers", "hear", point, radius)
+## Alerts every watcher in range. Call on the server. `maker` is the player who gave themselves
+## away, or null for noises that could be anyone.
+static func make_noise(tree: SceneTree, point: Vector3, radius: float, maker: Player = null) -> void:
+	tree.call_group("watchers", "hear", point, radius, maker)
 
 
 func _ready() -> void:
@@ -128,12 +131,27 @@ func reset() -> void:
 	global_position = _home
 	rotation.y = _home_yaw
 	_waypoint = 0
+	$Drugging.wake()
 	calm_down()
 
 
 func calm_down() -> void:
 	suspicion = 0.0
 	_enter(State.PATROL)
+
+
+func can_be_drugged() -> bool:
+	return not is_down()
+
+
+func fall_asleep(seconds: float) -> void:
+	suspicion = 0.0
+	_fall(State.DRUGGED, seconds)
+
+
+func _fall(new_state: State, seconds: float) -> void:
+	_enter(new_state)
+	_down_time = seconds
 
 
 func is_down() -> bool:
@@ -145,7 +163,7 @@ func is_unaware() -> bool:
 	return is_down() or state == State.CHATTING
 
 
-func hear(point: Vector3, radius: float) -> void:
+func hear(point: Vector3, radius: float, _maker: Player = null) -> void:
 	if is_unaware() or Game.over or Net.loading or not _can_hear(point, radius):
 		return
 	if state != State.ALERT:
@@ -164,9 +182,9 @@ func _can_hear(point: Vector3, radius: float) -> bool:
 	return _flat_distance(point) <= radius
 
 
-## Overridden: a guard is being drugged nearby. Called every tick while it lasts, so check
-## can_see() first.
-func witness_drugging(_player: Player) -> void:
+## Overridden: a player commits a crime somewhere, so check can_see() first. Drugging calls
+## this every tick while it lasts.
+func witness_crime(_player: Player, _crime: Crime) -> void:
 	pass
 
 
@@ -197,6 +215,8 @@ func _enter(new_state: State) -> void:
 
 
 func _think(delta: float) -> void:
+	if $Drugging.is_held():
+		return
 	_state_time += delta
 	if is_down():
 		_down_time -= delta

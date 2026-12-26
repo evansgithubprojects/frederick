@@ -1,5 +1,6 @@
 [gd_scene format=3 uid="uid://hq3pjfdts4hd"]
 
+[ext_resource type="PackedScene" path="res://scenes/drugging.tscn" id="drugging"]
 [ext_resource type="Script" uid="uid://fivlyjmaoo0s" path="res://scripts/build_area.gd" id="area"]
 [ext_resource type="Script" uid="uid://dq6roptedt71l" path="res://scripts/crafting_bench.gd" id="bench"]
 [ext_resource type="Script" uid="uid://cyho4iq4sein1" path="res://scripts/buyer.gd" id="buyer"]
@@ -29,6 +30,7 @@
 [ext_resource type="Script" path="res://scripts/barracks.gd" id="barracks"]
 [ext_resource type="PackedScene" path="res://scenes/ore.tscn" id="ore"]
 [ext_resource type="PackedScene" path="res://scenes/laundry_line.tscn" id="laundry"]
+[ext_resource type="PackedScene" path="res://scenes/horse.tscn" id="horse"]
 
 [sub_resource type="ProceduralSkyMaterial" id="skym"]
 sky_top_color = Color(0.05, 0.08, 0.16, 1)
@@ -72,6 +74,10 @@ roughness = 0.95
 [sub_resource type="StandardMaterial3D" id="wood"]
 albedo_color = Color(0.34, 0.22, 0.13, 1)
 roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="dirt"]
+albedo_color = Color(0.27, 0.18, 0.11, 1)
+roughness = 1.0
 
 [sub_resource type="StandardMaterial3D" id="straw"]
 albedo_color = Color(0.72, 0.58, 0.28, 1)
@@ -160,6 +166,17 @@ size = Vector2(0.26, 0.24)
 properties/0/path = NodePath(".:posters")
 properties/0/spawn = true
 properties/0/replication_mode = 2
+
+[sub_resource type="SceneReplicationConfig" id="smeltnet"]
+properties/0/path = NodePath(".:ore")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath(".:bars")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+properties/2/path = NodePath(".:progress")
+properties/2/spawn = true
+properties/2/replication_mode = 1
 
 [node name="Main" type="Node3D" unique_id=2072445869]
 script = ExtResource("main")
@@ -395,6 +412,11 @@ size = Vector3(10, 3, 9)
 stretch = true
 placeholders = [NodePath("../../ShopNorth"), NodePath(".."), NodePath("../../ShopSide"), NodePath("../../ShopDoorA"), NodePath("../../ShopDoorB"), NodePath("../../ShopLintel")]
 
+[node name="ShopFloor" type="CSGBox3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.8, 0.01, -25.3)
+size = Vector3(9.96, 0.04, 8.96)
+material = SubResource("log")
+
 [node name="ShopRoof" type="CSGBox3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.8, 3.17, -25.3)
 size = Vector3(10.8, 0.34, 9.8)
@@ -452,6 +474,11 @@ size = Vector3(7.4, 3, 8)
 stretch = true
 placeholders = [NodePath("../../BarracksNorth"), NodePath(".."), NodePath("../../BarracksSide"), NodePath("../../BarracksDoorA"), NodePath("../../BarracksDoorB"), NodePath("../../BarracksLintel")]
 
+[node name="BarracksFloor" type="CSGBox3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.7, 0.01, -14.6)
+size = Vector3(7.36, 0.04, 7.96)
+material = SubResource("dark")
+
 [node name="BarracksRoof" type="CSGBox3D" parent="World"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16.7, 3.17, -14.6)
 size = Vector3(8.2, 0.34, 8.8)
@@ -466,25 +493,79 @@ size = Vector3(8.2, 1.2, 8.8)
 stretch = true
 placeholders = [NodePath("..")]
 
-[node name="Stable" type="CSGBox3D" parent="World" unique_id=1668935916 groups=["map_walls"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 2, -25)
+[node name="StableNorth" type="CSGBox3D" parent="World" groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.6, -28.8)
 use_collision = true
-size = Vector3(8, 4, 8)
+size = Vector3(8, 3.2, 0.4)
 material = SubResource("wood")
 
-[node name="Model" type="Node3D" parent="World/Stable" unique_id=2024039285 node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -2, 0)
+[node name="StableSouth" type="CSGBox3D" parent="World" groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 1.6, -21.2)
+use_collision = true
+size = Vector3(8, 3.2, 0.4)
+material = SubResource("wood")
+
+[node name="StableEast" type="CSGBox3D" parent="World" groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.8, 1.6, -25)
+use_collision = true
+size = Vector3(0.4, 3.2, 7.2)
+material = SubResource("wood")
+
+[node name="StableDoorA" type="CSGBox3D" parent="World" groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 1.6, -27.65)
+use_collision = true
+size = Vector3(0.4, 3.2, 1.9)
+material = SubResource("wood")
+
+[node name="StableDoorB" type="CSGBox3D" parent="World" groups=["map_walls"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 1.6, -22.35)
+use_collision = true
+size = Vector3(0.4, 3.2, 1.9)
+material = SubResource("wood")
+
+[node name="StableLintel" type="CSGBox3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.2, 2.95, -25)
+size = Vector3(0.4, 0.5, 3.4)
+material = SubResource("wood")
+
+[node name="StallA" type="CSGBox3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 0.6, -26.2)
+use_collision = true
+size = Vector3(3, 1.2, 0.15)
+material = SubResource("log")
+
+[node name="StallB" type="CSGBox3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.1, 0.6, -23.8)
+use_collision = true
+size = Vector3(3, 1.2, 0.15)
+material = SubResource("log")
+
+[node name="Model" type="Node3D" parent="World/StableSouth" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.6, -3.8)
 script = ExtResource("slot")
 key = "stable"
-size = Vector3(8, 4.3, 8)
+size = Vector3(8, 3.2, 8)
 stretch = true
-placeholders = [NodePath(".."), NodePath("../../StableRoof")]
+placeholders = [NodePath("../../StableNorth"), NodePath(".."), NodePath("../../StableEast"), NodePath("../../StableDoorA"), NodePath("../../StableDoorB"), NodePath("../../StableLintel"), NodePath("../../StallA"), NodePath("../../StallB")]
 
-[node name="StableRoof" type="CSGBox3D" parent="World" unique_id=1313400727]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 4.15, -25)
-use_collision = true
-size = Vector3(8.6, 0.3, 8.6)
+[node name="StableFloor" type="CSGBox3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0.01, -25)
+size = Vector3(7.96, 0.04, 7.96)
+material = SubResource("dirt")
+
+[node name="StableRoof" type="CSGBox3D" parent="World"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 3.37, -25)
+size = Vector3(8.8, 0.34, 8.8)
 material = SubResource("snow")
+script = ExtResource("roof")
+
+[node name="Model" type="Node3D" parent="World/StableRoof" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.17, 0)
+script = ExtResource("slot")
+key = "stable_roof"
+size = Vector3(8.8, 1.2, 8.8)
+stretch = true
+placeholders = [NodePath("..")]
 
 [node name="Crates0" type="CSGBox3D" parent="World" unique_id=1295889428]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0.65, -7.5)
@@ -1433,6 +1514,17 @@ omni_range = 7.0
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16, 0, 22.5)
 script = ExtResource("buyer")
 
+[node name="Drugging" parent="Buyer" instance=ExtResource("drugging")]
+success_text = "The buyer dozes off. No sales for a while."
+
+[node name="Bubble" type="Label3D" parent="Buyer"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.011
+font_size = 56
+outline_size = 16
+
 [node name="Body" type="CSGCylinder3D" parent="Buyer" unique_id=86658865]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.65, 0)
 radius = 0.4
@@ -1863,11 +1955,20 @@ font_size = 40
 [node name="Sync" type="MultiplayerSynchronizer" parent="Barracks/PosterBoard"]
 replication_config = SubResource("boardnet")
 
-[node name="Smelter" type="Node3D" parent="." groups=["interactable", "stations"]]
+[node name="Smelter" type="Node3D" parent="." groups=["interactable"]]
 transform = Transform3D(6.123e-17, 0, 1, 0, 1, 0, -1, 0, 6.123e-17, -18.6, 0, -23.4)
 script = ExtResource("smelter")
-station_id = "smelter"
-verb = "Smelt"
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="Smelter"]
+replication_config = SubResource("smeltnet")
+
+[node name="Status" type="Label3D" parent="Smelter"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.7, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.008
+font_size = 44
+outline_size = 14
 
 [node name="Furnace" type="CSGBox3D" parent="Smelter"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 0, 0.75, 0)
@@ -1939,6 +2040,23 @@ script = ExtResource("place")
 
 [node name="Spawner" type="MultiplayerSpawner" parent="PlacementSystem" unique_id=344396323]
 spawn_path = NodePath("..")
+
+[node name="Horses" type="Node3D" parent="."]
+
+[node name="Horse0" parent="Horses" instance=ExtResource("horse")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.9, 0, -27.4)
+
+[node name="Horse1" parent="Horses" instance=ExtResource("horse")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.9, 0, -25)
+
+[node name="Horse2" parent="Horses" instance=ExtResource("horse")]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 17.9, 0, -22.6)
+
+[node name="Light" type="OmniLight3D" parent="Horses"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 2.5, -25)
+light_color = Color(1, 0.7, 0.4, 1)
+light_energy = 2.0
+omni_range = 7.0
 
 [node name="Civilians" type="Node3D" parent="." unique_id=963704459]
 
@@ -2059,6 +2177,9 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, -14.8, 0, 54)
 
 [node name="Barracks" type="Marker3D" parent="Warmup"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, -0, 0, 1, 16, 0, -14)
+
+[node name="StableInside" type="Marker3D" parent="Warmup"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15, 0, -24)
 
 [node name="Dungeon" type="Marker3D" parent="Warmup" unique_id=484502964 groups=["underground"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -74)

@@ -7,8 +7,11 @@ extends Watcher
 ## then on. After losing someone they walk to the barracks to hang a wanted poster.
 ## A drugged guard forgets everything.
 ##
-## Two things are crimes even for players who carry nothing: being in the barracks, and drugging
-## a guard while another one watches. Guards chase and arrest for both.
+## Some things are crimes even for players who carry nothing: being in the barracks, and
+## drugging someone or taking a horse while a guard watches. Guards chase and arrest for them.
+##
+## On the way to somewhere that matters, guards fetch a horse if that is quicker, and smash
+## placed objects if there is no way around them.
 ##
 ## Players who look innocent can keep a guard busy with small talk, see conversation.gd.
 
@@ -26,16 +29,31 @@ const BREAK_TIME := 10.0
 ## Longest wait for a second guard to arrive.
 const MAX_BREAK_TIME := 35.0
 const HANG_TIME := 1.5
-const DRUG_DISTANCE := 1.5
-## A player counts as behind the guard within this angle.
-const BEHIND_DEGREES := 120.0
-const DRUG_TIME := 1.0
 ## Metal balls must be in view this long before the guard steps around them.
 const REACTION_TIME := 0.7
 const BALL_NOTICE_DISTANCE := 10.0
 ## Room a guard leaves around metal balls.
 const BALL_CLEARANCE := 1.4
 const FALL_NOISE_RADIUS := 6.0
+const CRIME_TEXTS := {
+	Crime.DRUGGING: "A guard saw you use a drugged rag.",
+	Crime.HORSE_THEFT: "A guard saw you take a horse.",
+}
+const RIDE_SPEED := 8.0
+const MOUNT_DISTANCE := 1.5
+const MOUNT_TIME := 0.6
+## A horse must save at least this many seconds.
+const HORSE_GAIN := 2.0
+const DISMOUNT_DISTANCE := 2.5
+## After getting off, guards walk for a while.
+const REMOUNT_PAUSE := 5.0
+## A guard this far from their post or route is on the way back, not on patrol.
+const OFF_ROUTE_DISTANCE := 6.0
+## Seconds between looking for horses and for objects in the way.
+const ROUTE_INTERVAL := 0.5
+const SMASH_TIME := 1.5
+const SMASH_REACH := 1.1
+const SMASH_NOISE_RADIUS := 14.0
 ## A conversation ends when the player gets this far away.
 const CHAT_DISTANCE := 5.0
 ## After a conversation the guard wants no other for this long.
@@ -59,26 +77,31 @@ var bored := false
 var _lost_time := 0.0
 ## The player being chased.
 var _target: Player
-## Set while raising the alarm about a player who drugged another guard.
-var _seen_drugging: Player
+## Set while raising the alarm about a crime this guard saw.
+var _seen_crime := -1
 var _errand := Errand.NONE
 var _errand_time := 0.0
 var _break_spot := Vector3.ZERO
 var _poster_key := ""
-## The player drugging this guard, and the pack slot of the rag.
-var _attacker: Player
-var _attacker_slot := 0
-var _drug_time := 0.0
 ## Seconds each patch of metal balls has been in view.
 var _ball_views := {}
 var _blocked_time := 0.0
 ## The player this guard is talking to.
 var _talker: Player
 var _bored_time := 0.0
+var _route_time := 0.0
+## The horse this guard is walking to.
+var _wanted_horse: Horse
+var _walk_time := 0.0
+var _returning := false
+## The placed object in the way.
+var _blocker: Placeable
+var _smash_time := 0.0
 
 
 func _process(_delta: float) -> void:
 	var player := Net.local_player()
+	$Visual.position.y = Horse.SADDLE_HEIGHT if is_riding() else 0.0
 	$Ring.visible = player != null and not player.jailed and player.wanted_key() in known
 	$Bubble.text = "Zz" if state == State.DRUGGED else "Ow!" if state == State.PRONE \
 		else "Bla bla" if state == State.CHATTING \
@@ -87,10 +110,13 @@ func _process(_delta: float) -> void:
 
 func reset() -> void:
 	known = []
-	_attacker = null
 	_ball_views.clear()
 	_end_errand()
+	_get_off()
+	_forget_route()
 	super()
+	_returning = false
+	_walk_time = 0.0
 	_bored_time = 0.0
 	bored = false
 
@@ -105,10 +131,12 @@ func receive_report(point: Vector3) -> void:
 	reported = true
 
 
-## A guard who lost sight of a smuggler chases by ear.
-func hear(point: Vector3, radius: float) -> void:
-	super(point, radius)
-	if state == State.ALERT and _lost_time > 0.0 and _can_hear(point, radius):
+## A guard who lost sight of a smuggler chases by ear, but does not mistake the noise of
+## another player for theirs.
+func hear(point: Vector3, radius: float, maker: Player = null) -> void:
+	super(point, radius, maker)
+	if state == State.ALERT and _lost_time > 0.0 and (maker == null or maker == _target) \
+			and _can_hear(point, radius):
 		focus = point
 
 
@@ -145,8 +173,7 @@ func _fill_time(suspect: Player) -> float:
 func _think(delta: float) -> void:
 	_bored_time = maxf(0.0, _bored_time - delta)
 	bored = _bored_time > 0.0
-	if _attacker:
-		_be_drugged(delta)
+	if $Drugging.is_held():
 		return
 	if state == State.CHATTING:
 		_chat(delta)
@@ -159,10 +186,14 @@ func _think(delta: float) -> void:
 func _enter(new_state: State) -> void:
 	if state == State.CHATTING and new_state != State.CHATTING:
 		_stop_talking()
+	var was := state
 	super(new_state)
 	reported = false
+	_forget_route()
 	if new_state == State.PATROL:
 		_target = null
+		if was != State.PATROL:
+			_returning = _is_off_route()
 
 
 func _on_dismissed() -> void:
@@ -176,24 +207,24 @@ func _on_alerted(suspect: Player) -> void:
 	if _errand == Errand.BREAK:
 		_end_errand()
 	var reason := "A guard recognised you."
-	if suspect == _seen_drugging:
-		reason = "A guard saw you drug another guard."
+	if _seen_crime >= 0:
+		reason = CRIME_TEXTS[_seen_crime]
 	elif suspect.wanted_key() not in known:
 		reason = "A guard saw your contraband." if suspect.contraband_load() > 0 \
 			else "A guard caught you in the barracks."
-	_seen_drugging = null
+	_seen_crime = -1
 	learn(suspect.wanted_key())
 	Game.tell(suspect, reason + " Run!")
 	Watcher.make_noise(get_tree(), global_position, SHOUT_RADIUS)
 
 
-func witness_drugging(player: Player) -> void:
-	if _attacker or not can_see(player):
+func witness_crime(player: Player, crime: Crime) -> void:
+	if $Drugging.is_held() or not can_see(player):
 		return
 	if state == State.ALERT:
 		learn(player.wanted_key())
 		return
-	_seen_drugging = player
+	_seen_crime = crime
 	_raise_alarm(player)
 
 
@@ -231,7 +262,6 @@ func _lose_target() -> void:
 			_errand_time = 0.0
 			_poster_key = key
 			has_poster = true
-			Game.tell(_target, "You got away, but the guard will hang a wanted poster in the barracks.")
 	_enter(State.INVESTIGATE)
 
 
@@ -242,7 +272,7 @@ func is_visiting() -> bool:
 
 
 func can_take_break() -> bool:
-	return state == State.PATROL and suspicion <= 0.0 and _errand == Errand.NONE and _attacker == null
+	return state == State.PATROL and suspicion <= 0.0 and _errand == Errand.NONE and not $Drugging.is_held()
 
 
 func take_break(spot: Vector3) -> void:
@@ -252,6 +282,9 @@ func take_break(spot: Vector3) -> void:
 
 
 func _end_errand() -> void:
+	if _errand != Errand.NONE:
+		_forget_route()
+		_returning = _is_off_route()
 	_errand = Errand.NONE
 	_errand_time = 0.0
 	_poster_key = ""
@@ -260,16 +293,43 @@ func _end_errand() -> void:
 
 ## True on patrol, on duty at a post and on a break. Hanging a poster is urgent.
 func _is_at_ease() -> bool:
-	return state == State.PATROL and _errand != Errand.POSTER
+	return state == State.PATROL and _errand != Errand.POSTER and not is_riding()
 
 
 func _max_turn_speed() -> float:
 	return deg_to_rad(patrol_turn_degrees) if _is_at_ease() else super()
 
 
-## Guards at ease turn slowly, so they slow down for corners instead of walking sideways.
 func _move_to(target: Vector3, speed: float, delta: float) -> void:
-	super(target, speed, delta)
+	_walk_time = maxf(0.0, _walk_time - delta)
+	_route_time -= delta
+	if state == State.PATROL and _errand == Errand.NONE and _flat_distance(target) < DISMOUNT_DISTANCE:
+		_returning = false
+	if _route_time <= 0.0:
+		_route_time = ROUTE_INTERVAL
+		_plan_route(target, speed)
+
+	if is_instance_valid(_blocker) and not _blocker.is_queued_for_deletion():
+		_get_off()
+		_clear_the_way(speed, delta)
+	elif is_riding():
+		if _should_get_off(target):
+			_get_off()
+			_walk_time = REMOUNT_PAUSE
+		_walk(target, RIDE_SPEED, delta)
+	elif is_instance_valid(_wanted_horse):
+		if _flat_distance(_wanted_horse.global_position) < MOUNT_DISTANCE:
+			_wanted_horse.mount(self)
+			_wanted_horse = null
+		else:
+			_walk(_wanted_horse.global_position, speed, delta)
+	else:
+		_walk(target, speed, delta)
+
+
+## Guards at ease turn slowly, so they slow down for corners instead of walking sideways.
+func _walk(target: Vector3, speed: float, delta: float) -> void:
+	super._move_to(target, speed, delta)
 	if _is_at_ease():
 		var planar := Vector3(velocity.x, 0.0, velocity.z)
 		var facing := maxf(0.0, planar.normalized().dot(-global_basis.z))
@@ -305,6 +365,139 @@ func has_clear_view(point: Vector3) -> bool:
 	return _raycast(global_position + EYE, point).is_empty()
 
 
+# --- Horses ---
+
+func is_riding() -> bool:
+	return Horse.ridden_by(self) != null
+
+
+func _get_off() -> void:
+	var horse := Horse.ridden_by(self)
+	if horse:
+		horse.dismount()
+
+
+## Ordinary patrols are done on foot.
+func _is_on_business() -> bool:
+	return state != State.PATROL or _errand != Errand.NONE or _returning
+
+
+func _is_off_route() -> bool:
+	if patrol.size() < 2:
+		return _flat_distance(_home) > OFF_ROUTE_DISTANCE
+	for i in patrol.size():
+		var closest := Geometry3D.get_closest_point_to_segment(
+			global_position, patrol[i], patrol[(i + 1) % patrol.size()])
+		if _flat_distance(closest) < OFF_ROUTE_DISTANCE:
+			return false
+	return true
+
+
+func _forget_route() -> void:
+	_route_time = 0.0
+	_blocker = null
+	_smash_time = 0.0
+	_want_horse(null)
+
+
+func _want_horse(horse: Horse) -> void:
+	if is_instance_valid(_wanted_horse) and _wanted_horse != horse and _wanted_horse.reserved_by == self:
+		_wanted_horse.reserved_by = null
+	_wanted_horse = horse
+	if horse:
+		horse.reserved_by = self
+
+
+## Looks for something to smash or a horse to ride on the way to a target.
+func _plan_route(target: Vector3, speed: float) -> void:
+	if not _is_on_business():
+		_forget_route()
+		_route_time = ROUTE_INTERVAL
+		return
+	var path := _path_between(global_position, target)
+	var blocker := _find_blocker(path, target) if state != State.PATROL else null
+	if blocker != _blocker:
+		_blocker = blocker
+		_smash_time = 0.0
+	if _blocker or is_riding() or _walk_time > 0.0:
+		_want_horse(null)
+		return
+	var on_foot := _length(path) / speed
+	# Do not change your mind on the way to a horse for a small difference.
+	var best_time := on_foot - (0.0 if is_instance_valid(_wanted_horse) else HORSE_GAIN)
+	var best: Horse = null
+	if best_time > MOUNT_TIME:
+		for horse: Horse in get_tree().get_nodes_in_group("horses"):
+			if not horse.is_free_for(self) or _flat_distance(horse.global_position) / speed > best_time:
+				continue
+			var time := _length(_path_between(global_position, horse.global_position)) / speed + MOUNT_TIME \
+				+ _length(_path_between(horse.global_position, target)) / RIDE_SPEED
+			if time < best_time:
+				best = horse
+				best_time = time
+	_want_horse(best)
+
+
+## On arrival, before going into a building, or when there is nothing urgent left to do.
+func _should_get_off(target: Vector3) -> bool:
+	if not _is_on_business() or (state != State.ALERT and _flat_distance(target) < DISMOUNT_DISTANCE):
+		return true
+	return get_tree().get_nodes_in_group("building_roofs").any(func(roof: BuildingRoof):
+		return roof.distance_to(target) <= 0.0 and roof.distance_to(global_position) < 1.0)
+
+
+func _path_between(from: Vector3, to: Vector3) -> PackedVector3Array:
+	return NavigationServer3D.map_get_path(get_world_3d().navigation_map, from, to, true)
+
+
+func _length(path: PackedVector3Array) -> float:
+	var total := 0.0
+	for i in range(1, path.size()):
+		total += path[i - 1].distance_to(path[i])
+	return total
+
+
+# --- Placed objects in the way ---
+
+## The first placed object on the way, but only if there is no way around it.
+func _find_blocker(path: PackedVector3Array, target: Vector3) -> Placeable:
+	var placeables := get_tree().get_nodes_in_group("placeables")
+	if placeables.is_empty() or path.is_empty():
+		return null
+	var level: Node = get_tree().get_first_node_in_group("level_navigation")
+	var open: PackedVector3Array = level.open_path(global_position, target)
+	if open.is_empty() or _gap(path, target) < _gap(open, target) + 1.0:
+		return null
+	# What stands on the way comes first, then what narrows it too much to squeeze past.
+	for margin: float in [0.5, 1.0]:
+		for i in range(1, open.size()):
+			var steps := ceili(open[i - 1].distance_to(open[i]) / 0.2)
+			for step in steps + 1:
+				var point := open[i - 1].lerp(open[i], float(step) / maxi(1, steps))
+				for placeable: Placeable in placeables:
+					if not placeable.is_queued_for_deletion() and placeable.is_near(point, margin):
+						return placeable
+	return null
+
+
+## How far from the target a path ends, seen from above.
+func _gap(path: PackedVector3Array, target: Vector3) -> float:
+	var end := path[-1]
+	return Vector2(end.x - target.x, end.z - target.z).length()
+
+
+func _clear_the_way(speed: float, delta: float) -> void:
+	if not _blocker.is_near(global_position, SMASH_REACH):
+		_walk(_blocker.global_position, speed, delta)
+		return
+	_face(_blocker.global_position - global_position, delta)
+	_smash_time += delta
+	if _smash_time >= SMASH_TIME:
+		Watcher.make_noise(get_tree(), _blocker.global_position, SMASH_NOISE_RADIUS)
+		PlacementSystem.find(get_tree()).smash(_blocker)
+		_forget_route()
+
+
 # --- Conversation ---
 
 func prompt(player: Player) -> String:
@@ -313,7 +506,8 @@ func prompt(player: Player) -> String:
 
 ## Guards only talk to players they have no reason to arrest.
 func can_chat_with(player: Player) -> bool:
-	return state != State.ALERT and not is_unaware() and _attacker == null and not bored \
+	return state != State.ALERT and not is_unaware() and not $Drugging.is_held() and not bored \
+		and not is_riding() \
 		and not player.jailed and not _is_suspect(player)
 
 
@@ -368,56 +562,22 @@ func _close_conversation() -> void:
 		conversation.close()
 
 
-# --- Drugged rag ---
+# --- On the ground ---
 
-func is_behind(point: Vector3) -> bool:
-	var offset := point - global_position
-	offset.y = 0.0
-	return global_basis.z.angle_to(offset) < deg_to_rad(BEHIND_DEGREES) / 2.0
+func can_be_drugged() -> bool:
+	return super() and not is_riding()
 
 
-## `extra` widens the reach to absorb network delay.
-func can_be_drugged_by(player: Player, extra := 0.0) -> bool:
-	return not is_down() and _attacker == null and not player.jailed \
-		and _flat_distance(player.global_position) < DRUG_DISTANCE + extra \
-		and is_behind(player.global_position)
-
-
-func is_being_drugged() -> bool:
-	return _attacker != null
-
-
-## Holds the guard still. The rag is only used up if the player sees it through.
-func start_drugging(player: Player, slot: int) -> void:
-	_attacker = player
-	_attacker_slot = slot
-	_drug_time = 0.0
-
-
-func _be_drugged(delta: float) -> void:
-	if not is_instance_valid(_attacker) or _attacker.jailed \
-			or _flat_distance(_attacker.global_position) > DRUG_DISTANCE * 2.0:
-		_attacker = null
-		return
-	for watcher: Watcher in get_tree().get_nodes_in_group("watchers"):
-		if watcher != self:
-			watcher.witness_drugging(_attacker)
-	_drug_time += delta
-	if _drug_time < DRUG_TIME:
-		return
-	var rag := _attacker.take_gear(_attacker_slot, "drugged_rag")
-	if not rag.is_empty():
-		Game.tell(_attacker, "The guard passes out and will remember nobody.")
-		known = []
-		suspicion = 0.0
-		_end_errand()
-		_fall(State.DRUGGED, Game.item_level(rag))
-	_attacker = null
+## Whoever sleeps this off forgets every outfit.
+func fall_asleep(seconds: float) -> void:
+	known = []
+	_end_errand()
+	super(seconds)
 
 
 func _fall(new_state: State, seconds: float) -> void:
-	_enter(new_state)
-	_down_time = seconds
+	_get_off()
+	super(new_state, seconds)
 
 
 func _on_got_up(was: State) -> void:

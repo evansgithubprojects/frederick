@@ -1,0 +1,115 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/drugging.tscn" id="drugging"]
+[ext_resource type="Script" path="res://scripts/horse.gd" id="s"]
+[ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
+
+[sub_resource type="StandardMaterial3D" id="coat"]
+albedo_color = Color(0.36, 0.21, 0.12, 1)
+roughness = 0.9
+
+[sub_resource type="StandardMaterial3D" id="mane"]
+albedo_color = Color(0.1, 0.07, 0.06, 1)
+roughness = 1.0
+
+[sub_resource type="BoxMesh" id="body"]
+size = Vector3(0.6, 0.62, 1.5)
+material = SubResource("coat")
+
+[sub_resource type="BoxMesh" id="neck"]
+size = Vector3(0.28, 0.85, 0.36)
+material = SubResource("coat")
+
+[sub_resource type="BoxMesh" id="head"]
+size = Vector3(0.26, 0.3, 0.62)
+material = SubResource("coat")
+
+[sub_resource type="BoxMesh" id="manemesh"]
+size = Vector3(0.1, 0.8, 0.14)
+material = SubResource("mane")
+
+[sub_resource type="BoxMesh" id="tail"]
+size = Vector3(0.14, 0.75, 0.14)
+material = SubResource("mane")
+
+[sub_resource type="CylinderMesh" id="leg"]
+top_radius = 0.1
+bottom_radius = 0.08
+height = 0.75
+radial_segments = 8
+material = SubResource("coat")
+
+[sub_resource type="SceneReplicationConfig" id="net"]
+properties/0/path = NodePath(".:rider_path")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath(".:net_position")
+properties/1/spawn = true
+properties/1/replication_mode = 1
+properties/2/path = NodePath(".:net_yaw")
+properties/2/spawn = true
+properties/2/replication_mode = 1
+
+[node name="Horse" type="Node3D" groups=["interactable", "horses"]]
+script = ExtResource("s")
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="."]
+replication_config = SubResource("net")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Placeholder" type="Node3D" parent="Visual"]
+
+[node name="Body" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.03, 0)
+mesh = SubResource("body")
+
+[node name="Neck" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 1.5, -0.88)
+mesh = SubResource("neck")
+
+[node name="Mane" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 0.8192, 0.5736, 0, -0.5736, 0.8192, 0, 1.62, -0.72)
+mesh = SubResource("manemesh")
+
+[node name="Head" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 0.9659, -0.2588, 0, 0.2588, 0.9659, 0, 1.8, -1.3)
+mesh = SubResource("head")
+
+[node name="Tail" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 0.9781, 0.2079, 0, -0.2079, 0.9781, 0, 0.95, 0.82)
+mesh = SubResource("tail")
+
+[node name="Leg0" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.375, -0.6)
+mesh = SubResource("leg")
+
+[node name="Leg1" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.375, -0.6)
+mesh = SubResource("leg")
+
+[node name="Leg2" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.2, 0.375, 0.6)
+mesh = SubResource("leg")
+
+[node name="Leg3" type="MeshInstance3D" parent="Visual/Placeholder"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 0.375, 0.6)
+mesh = SubResource("leg")
+
+[node name="Model" type="Node3D" parent="Visual" node_paths=PackedStringArray("placeholders")]
+script = ExtResource("slot")
+key = "horse"
+size = Vector3(0.8, 2, 2.2)
+yaw_degrees = 180.0
+placeholders = [NodePath("../Placeholder")]
+
+[node name="Drugging" parent="." instance=ExtResource("drugging")]
+success_text = "The horse lies down and sleeps."
+
+[node name="Bubble" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.2, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.011
+font_size = 56
+outline_size = 16

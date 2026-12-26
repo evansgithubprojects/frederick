@@ -15,6 +15,10 @@ func can_pick_up() -> bool:
 	return items.is_empty()
 
 
+func contents() -> Array:
+	return items
+
+
 func prompt(_player: Player) -> String:
 	return "[E] Open crate" + ("    [X] Pick up" if can_pick_up() else "")
 

@@ -124,14 +124,14 @@ func _process(delta: float) -> void:
 	angle += _direction * step * TAU
 	_turned += step
 	if _turned >= PATIENCE_TURNS:
-		_finish("You ran out of things to say.")
+		leave("You ran out of things to say.")
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_open() or Game.over:
 		return
 	if event.is_action_pressed("cancel"):
-		_finish("You wished the guard a good night.")
+		leave("You wished the guard a good night.")
 	elif event.is_action_pressed("interact"):
 		if _gap <= 0.0:
 			_answer()
@@ -142,7 +142,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _answer() -> void:
 	if not is_matched():
-		_finish("\"%s\" The guard turns away." % AWKWARD.pick_random())
+		leave("\"%s\" The guard turns away." % AWKWARD.pick_random())
 		return
 	round_number += 1
 	_gap = GAP_TIME
@@ -156,7 +156,8 @@ func _next_round() -> void:
 	angle = target - _direction * randf_range(LEAD_MIN, LEAD_MAX) * TAU
 
 
-func _finish(text: String) -> void:
+## Ends the conversation and tells the player why.
+func leave(text: String) -> void:
 	Game.say("%s You kept them busy for %d s." % [text, roundi(_seconds)])
 	guard.leave_conversation.rpc_id(1)
 	close()

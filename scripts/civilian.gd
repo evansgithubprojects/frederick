@@ -2,7 +2,7 @@ class_name Civilian
 extends Watcher
 ## A "rat". Never confronts anyone: runs to the nearest guard to report what it saw.
 ## Reaching it first with a bribe keeps it quiet.
-## A rat who saw someone drug a guard also describes their outfit, so that guard will know it.
+## A rat who saw someone use a drugged rag also describes their outfit, so that guard will know it.
 
 const RUN_SPEED := 4.0
 const REPORT_DISTANCE := 2.0
@@ -10,7 +10,7 @@ const BRIBE := 10
 const BRIBE_TIME := 30.0
 
 var _paid_time := 0.0
-## Who this rat saw drugging a guard, and the outfit they wore. See Player.wanted_key().
+## Who this rat saw using a drugged rag, and the outfit they wore. See Player.wanted_key().
 var _criminal: Player
 var _criminal_key := ""
 
@@ -24,6 +24,12 @@ func calm_down() -> void:
 	_criminal = null
 	_criminal_key = ""
 	super()
+
+
+## Whoever sleeps this off forgets what they were going to report.
+func fall_asleep(seconds: float) -> void:
+	calm_down()
+	super(seconds)
 
 
 func prompt(_player: Player) -> String:
@@ -50,17 +56,12 @@ func _visible_suspect() -> Player:
 	return null if _paid_time > 0.0 else super()
 
 
-func witness_drugging(player: Player) -> void:
-	if _criminal or _paid_time > 0.0 or not can_see(player):
+func witness_crime(player: Player, crime: Crime) -> void:
+	if crime != Crime.DRUGGING or _criminal or _paid_time > 0.0 or not can_see(player):
 		return
 	_criminal = player
 	_criminal_key = player.wanted_key()
 	_raise_alarm(player)
-
-
-func _on_alerted(suspect: Player) -> void:
-	Game.tell(suspect, "A rat saw you drug a guard and is running to tell the others!" if _criminal
-		else "A rat saw you and is running to the guards!")
 
 
 func _alert_tick(_suspect: Player, delta: float) -> void:
@@ -83,7 +84,7 @@ func _alert_tick(_suspect: Player, delta: float) -> void:
 func _nearest_guard() -> Guard:
 	var best: Guard = null
 	for guard: Guard in get_tree().get_nodes_in_group("guards"):
-		if guard.is_unaware() or guard.is_being_drugged():
+		if guard.is_unaware() or guard.get_node("Drugging").is_held():
 			continue
 		if best == null or _flat_distance(guard.global_position) < _flat_distance(best.global_position):
 			best = guard
@@ -92,3 +93,7 @@ func _nearest_guard() -> Guard:
 
 func alert_text() -> String:
 	return "Guards!"
+
+
+func _process(_delta: float) -> void:
+	$Bubble.text = "Zz" if state == State.DRUGGED else ""

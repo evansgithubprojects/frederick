@@ -6,6 +6,8 @@ extends Control
 
 func _ready() -> void:
 	_notice.text = Net.notice
+	$Box/Controls.text = PauseMenu.CONTROLS
+	$Version.text = "v" + ProjectSettings.get_setting("application/config/version")
 	$Box/Solo.pressed.connect(Net.start.bind(Net.Mode.SOLO))
 	$Box/Host.pressed.connect(Net.start.bind(Net.Mode.HOST))
 	$Box/Join.pressed.connect(func(): Net.start(Net.Mode.CLIENT, _address.text.strip_edges()))

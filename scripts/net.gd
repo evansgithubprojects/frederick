@@ -52,6 +52,7 @@ func open_session() -> Error:
 func leave(reason := "") -> void:
 	notice = reason
 	loading = false
+	get_tree().paused = false
 	if is_instance_valid(_loading_screen):
 		_loading_screen.queue_free()
 	multiplayer.multiplayer_peer = OfflineMultiplayerPeer.new()

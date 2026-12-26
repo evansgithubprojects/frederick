@@ -15,6 +15,7 @@ var _meshes: Array[Node] = []
 
 
 func _ready() -> void:
+	add_to_group("building_roofs")
 	_meshes = find_children("*", "GeometryInstance3D", true, false)
 	_meshes.append(self)
 
@@ -33,6 +34,11 @@ func _process(delta: float) -> void:
 
 
 func _is_near(point: Vector3) -> bool:
+	return distance_to(point) < fade_distance
+
+
+## How far a point is from the building, seen from above. 0 means inside.
+func distance_to(point: Vector3) -> float:
 	var local := to_local(point)
 	var outside := Vector2(absf(local.x) - size.x / 2.0, absf(local.z) - size.z / 2.0)
-	return outside.max(Vector2.ZERO).length() < fade_distance
+	return outside.max(Vector2.ZERO).length()

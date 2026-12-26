@@ -48,8 +48,8 @@ const RECIPES: Array[Dictionary] = [
 		"scene": "res://scenes/placeables/storage_crate.tscn",
 		"effect": "storage for the team", "levels": [4, 6, 8, 10], "level_text": "%s slots", "color": Color(0.62, 0.42, 0.24), "icon": "crate"},
 	{"id": "drugged_rag", "name": "Drugged Rag", "station": "bench",
-		"needs": ["sleep", "rag"], "gear": true, "use": "Drug guard",
-		"effect": "from behind, makes a guard sleep and forget", "levels": [6.0, 8.0, 10.0, 14.0], "level_text": "%s s asleep", "color": Color(0.6, 0.6, 0.95), "icon": "rag", "visual": "res://scenes/items/rag.tscn"},
+		"needs": ["sleep", "rag"], "gear": true, "use": "Drug",
+		"effect": "puts anyone to sleep, guards and rats only from behind", "levels": [6.0, 8.0, 10.0, 14.0], "level_text": "%s s asleep", "color": Color(0.6, 0.6, 0.95), "icon": "rag", "visual": "res://scenes/items/rag.tscn"},
 	{"id": "metal_balls", "name": "Metal Balls", "station": "bench",
 		"needs": ["metal_bar", "metal_bar"], "gear": true, "use": "Scatter",
 		"effect": "trip guards who miss them", "levels": [2.0, 3.0, 4.0, 6.0], "level_text": "%s s down", "color": Color(0.7, 0.74, 0.8), "icon": "balls", "visual": "res://scenes/metal_balls.tscn"},
@@ -57,7 +57,7 @@ const RECIPES: Array[Dictionary] = [
 		"needs": ["ore"], "makes": "ingredient", "effect": "for crafting", "color": Color(0.7, 0.74, 0.8)},
 	{"id": "salve", "name": "Healing Salve", "station": "dungeon",
 		"needs": ["yarrow", "silverleaf"], "legal": true,
-		"effect": "for the king's quota", "color": Color(0.6, 0.9, 0.5)},
+		"effect": "for the king's quota, must be perfect", "color": Color(0.6, 0.9, 0.5)},
 ]
 
 const STATION_NAMES := {
@@ -71,6 +71,9 @@ const STATION_NAMES := {
 const DIFFICULTY_NAMES := ["easy", "tricky", "hard"]
 const QUALITY_NAMES := ["Swill", "Weak", "Fine", "Perfect"]
 const MAX_QUALITY := 3
+## Fine for each illegal ingredient a player is caught with. Potions cost part of their value.
+const INGREDIENT_FINE := 2
+const POTION_FINE_FACTOR := 0.5
 const QUALITY_MULTIPLIERS := [0.5, 0.75, 1.0, 1.5]
 
 var gold := 0
@@ -94,6 +97,23 @@ func spend_gold(amount: int) -> bool:
 		return false
 	_apply.rpc(gold - amount, over)
 	return true
+
+
+## Takes as much of this as the team has, and returns how much that was.
+func take_gold(amount: int) -> int:
+	var taken := mini(amount, gold)
+	if taken > 0:
+		_apply.rpc(gold - taken, over)
+	return taken
+
+
+## What being caught with an item costs. Legal items are free.
+func fine(item: Dictionary) -> int:
+	if not is_contraband(item):
+		return 0
+	if item.kind == "ingredient":
+		return INGREDIENT_FINE
+	return ceili(sell_price(item) * POTION_FINE_FACTOR)
 
 
 ## Shows a message on this machine only.

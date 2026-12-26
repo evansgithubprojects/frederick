@@ -97,7 +97,7 @@ func find_problem(size: Vector3, at: Transform3D) -> String:
 func _physics_process(delta: float) -> void:
 	var player := Net.local_player()
 	var id := ""
-	if player and not player.busy and not Game.over:
+	if player and not player.busy and not Game.over and Horse.ridden_by(player) == null:
 		var item := player.equipped_item()
 		if not item.is_empty() and Game.is_placeable(item):
 			id = item.id
@@ -147,6 +147,17 @@ func pick_up(placeable: Placeable) -> void:
 func clear() -> void:
 	for placeable: Placeable in get_tree().get_nodes_in_group("placeables"):
 		placeable.queue_free()
+	_update_navigation()
+
+
+## A guard breaks an object that is in the way. What was inside lands on the ground.
+func smash(placeable: Placeable) -> void:
+	var items := placeable.contents()
+	for i in items.size():
+		var offset := Vector3.FORWARD.rotated(Vector3.UP, TAU * i / items.size()) * (0.0 if items.size() == 1 else 0.6)
+		ItemDrops.find(get_tree()).drop(items[i], placeable.global_position + offset)
+	Game.tell_all("A guard smashed a %s!" % Game.get_recipe(placeable.item_id).name)
+	placeable.queue_free()
 	_update_navigation()
 
 

@@ -1,5 +1,6 @@
 [gd_scene format=3]
 
+[ext_resource type="PackedScene" path="res://scenes/drugging.tscn" id="drugging"]
 [ext_resource type="Script" path="res://scripts/civilian.gd" id="s"]
 [ext_resource type="Script" path="res://scripts/model_slot.gd" id="slot"]
 
@@ -107,3 +108,14 @@ path_height_offset = 0.5
 path_desired_distance = 0.6
 target_desired_distance = 0.3
 
+[node name="Drugging" parent="." instance=ExtResource("drugging")]
+from_behind = true
+success_text = "The rat passes out and will report nothing."
+
+[node name="Bubble" type="Label3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+billboard = 1
+no_depth_test = true
+pixel_size = 0.011
+font_size = 56
+outline_size = 16
