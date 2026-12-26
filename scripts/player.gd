@@ -39,7 +39,7 @@ var net_position := Vector3.ZERO
 var net_yaw := 0.0
 var sneaking := false
 var swift := false
-## True while the local player is held in place by brewing.
+## True while the local player is held in place, by brewing or talking for example.
 var busy := false
 var swift_time := 0.0
 ## Index of the equipped hotbar slot.
@@ -449,6 +449,9 @@ func arrest() -> void:
 	quota = mini(BASE_QUOTA + arrests - 1, MAX_QUOTA)
 	delivered = 0
 	jailed = true
+	# Once caught, nobody is looking for them any more, whatever they wore.
+	for which in OUTFIT_NAMES.size():
+		Barracks.find(get_tree()).forget(wanted_key(which))
 	_send_to(DUNGEON_SPAWN)
 	Game.tell(self, "Arrested! Brew %d Healing Salves for the king to earn your freedom." % quota)
 
@@ -458,8 +461,6 @@ func deliver(count: int) -> void:
 	if delivered >= quota:
 		pack = []
 		jailed = false
-		# The debt for this outfit is paid.
-		Barracks.find(get_tree()).forget(wanted_key())
 		_send_to(spawn_point)
 		Game.tell(self, "The king is satisfied. You are free, for now.")
 

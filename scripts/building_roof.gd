@@ -1,12 +1,14 @@
 class_name BuildingRoof
 extends CSGBox3D
-## Fades while the local player is under it, or hidden behind it. It has no collision, so it
-## blocks neither guards' sight nor their paths. Put one on any building players can enter.
+## Fades while the local player is near or inside, so the entrance and the room can be seen. It
+## has no collision, so it blocks neither guards' sight nor their paths. Put one on any building
+## players can enter.
 
 const FADED := 1.0
 const FADE_SPEED := 4.0
-## The high camera cannot see this far behind the building, on its north side.
-const HIDDEN_BEHIND := 2.5
+
+## How close the player must be to the edge of the roof, in metres.
+@export var fade_distance := 8.0
 
 var _amount := 0.0
 var _meshes: Array[Node] = []
@@ -22,7 +24,7 @@ func _process(delta: float) -> void:
 	if Net.loading:
 		return
 	var player := Net.local_player()
-	var target := FADED if player and _covers(player.global_position) else 0.0
+	var target := FADED if player and _is_near(player.global_position) else 0.0
 	if _amount == target:
 		return
 	_amount = move_toward(_amount, target, FADE_SPEED * delta)
@@ -30,6 +32,7 @@ func _process(delta: float) -> void:
 		mesh.transparency = _amount
 
 
-func _covers(point: Vector3) -> bool:
+func _is_near(point: Vector3) -> bool:
 	var local := to_local(point)
-	return absf(local.x) < size.x / 2.0 and local.z < size.z / 2.0 and local.z > -size.z / 2.0 - HIDDEN_BEHIND
+	var outside := Vector2(absf(local.x) - size.x / 2.0, absf(local.z) - size.z / 2.0)
+	return outside.max(Vector2.ZERO).length() < fade_distance

@@ -29,13 +29,7 @@ material = SubResource("wood")
 [sub_resource type="BoxMesh" id="cloth"]
 size = Vector3(0.55, 0.7, 0.04)
 
-[node name="LaundryLine" type="Node3D" groups=["interactable", "plants"]]
-script = ExtResource("s")
-ingredient = "rag"
-regrow_time = 30.0
-
-[node name="Sync" type="MultiplayerSynchronizer" parent="."]
-replication_config = SubResource("net")
+[node name="LaundryLine" type="Node3D"]
 
 [node name="PostA" type="MeshInstance3D" parent="."]
 transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, -1, 0.85, 0)
@@ -49,22 +43,52 @@ mesh = SubResource("post")
 transform = Transform3D(0, 1, 0, -1, 0, 0, 0, 0, 1, 0, 1.6, 0)
 mesh = SubResource("line")
 
-[node name="Visual" type="Node3D" parent="."]
+[node name="Rag0" type="Node3D" parent="." groups=["interactable", "plants"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0, 0)
+script = ExtResource("s")
+ingredient = "rag"
+regrow_time = 30.0
 
-[node name="Placeholder" type="Node3D" parent="Visual"]
+[node name="Sync" type="MultiplayerSynchronizer" parent="Rag0"]
+replication_config = SubResource("net")
 
-[node name="Model" type="Node3D" parent="Visual" node_paths=PackedStringArray("placeholders")]
-transform = Transform3D(1.0000, 0, 0.0000, 0, 1, 0, -0.0000, 0, 1.0000, 0, 0, 0)
+[node name="Visual" type="Node3D" parent="Rag0"]
+
+[node name="Placeholder" type="Node3D" parent="Rag0/Visual"]
+
+[node name="Cloth" type="MeshInstance3D" parent="Rag0/Visual/Placeholder"]
+transform = Transform3D(0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, 0, 1.25, 0)
+mesh = SubResource("cloth")
+
+[node name="Model" type="Node3D" parent="Rag0/Visual" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
 script = ExtResource("slot")
 key = ""
-size = Vector3(0.9, 0.4, 0.6)
+size = Vector3(0.55, 0.7, 0.1)
+stretch = true
 placeholders = [NodePath("../Placeholder")]
 
-[node name="Cloth0" type="MeshInstance3D" parent="Visual/Placeholder"]
-transform = Transform3D(0.9903, 0, 0.1392, 0, 1, 0, -0.1392, 0, 0.9903, -0.4, 1.25, 0)
+[node name="Rag1" type="Node3D" parent="." groups=["interactable", "plants"]]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0, 0)
+script = ExtResource("s")
+ingredient = "rag"
+regrow_time = 30.0
+
+[node name="Sync" type="MultiplayerSynchronizer" parent="Rag1"]
+replication_config = SubResource("net")
+
+[node name="Visual" type="Node3D" parent="Rag1"]
+
+[node name="Placeholder" type="Node3D" parent="Rag1/Visual"]
+
+[node name="Cloth" type="MeshInstance3D" parent="Rag1/Visual/Placeholder"]
+transform = Transform3D(0.8951, 0, -0.0941, 0, 0.9, 0, 0.0941, 0, 0.8951, 0, 1.27, 0)
 mesh = SubResource("cloth")
 
-[node name="Cloth1" type="MeshInstance3D" parent="Visual/Placeholder"]
-transform = Transform3D(0.8951, 0, -0.0941, 0, 0.9, 0, 0.0941, 0, 0.8951, 0.4, 1.27, 0)
-mesh = SubResource("cloth")
-
+[node name="Model" type="Node3D" parent="Rag1/Visual" node_paths=PackedStringArray("placeholders")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+script = ExtResource("slot")
+key = ""
+size = Vector3(0.55, 0.7, 0.1)
+stretch = true
+placeholders = [NodePath("../Placeholder")]

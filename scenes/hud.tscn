@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/minimap.gd" id="m"]
 [ext_resource type="Script" path="res://scripts/detection_markers.gd" id="dm"]
 [ext_resource type="Script" path="res://scripts/noise_gauge.gd" id="ng"]
+[ext_resource type="Script" path="res://scripts/conversation.gd" id="cv"]
 
 [sub_resource type="StyleBoxFlat" id="bookbg"]
 content_margin_left = 28.0
@@ -162,6 +163,19 @@ theme_override_font_sizes/font_size = 18
 [node name="WorkBar" type="Control" parent="Station/Box"]
 custom_minimum_size = Vector2(500, 36)
 script = ExtResource("b")
+
+[node name="Conversation" type="Control" parent="."]
+visible = false
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -480
+offset_top = -140
+offset_right = -90
+offset_bottom = 140
+mouse_filter = 2
+script = ExtResource("cv")
 
 [node name="Storage" type="PanelContainer" parent="." node_paths=PackedStringArray("hotbar")]
 visible = false

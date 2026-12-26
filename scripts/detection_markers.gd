@@ -41,7 +41,7 @@ func _draw() -> void:
 	if player == null or camera == null or player.jailed:
 		return
 	for watcher: Watcher in get_tree().get_nodes_in_group("watchers"):
-		if watcher.is_down() or (watcher.state == Watcher.State.PATROL and watcher.suspicion < 0.02):
+		if watcher.is_unaware() or (watcher.state == Watcher.State.PATROL and watcher.suspicion < 0.02):
 			continue
 		var point := _screen_point(camera, watcher.global_position + HEAD)
 		var shown := Rect2(Vector2.ZERO, size).grow(-EDGE_MARGIN)

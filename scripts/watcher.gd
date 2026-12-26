@@ -11,8 +11,9 @@ extends CharacterBody3D
 ## `suspicion` is a meter from 0 to 1, shown as a "?" that fills up. Only the sight of
 ## contraband fills it. A full meter means ALERT. Noise makes them come and look, no more.
 
-## The last two mean lying on the ground, noticing nothing. Only guards use them.
-enum State { PATROL, LOOK, INVESTIGATE, ALERT, PRONE, DRUGGED }
+## Only guards use the last three. PRONE and DRUGGED mean lying on the ground, and CHATTING
+## means caught up in a conversation. They notice nothing in any of these.
+enum State { PATROL, LOOK, INVESTIGATE, ALERT, PRONE, DRUGGED, CHATTING }
 
 const INVESTIGATE_SUSPICION := 0.6
 ## A glimpse that filled less than this is shrugged off.
@@ -139,8 +140,13 @@ func is_down() -> bool:
 	return state == State.PRONE or state == State.DRUGGED
 
 
+## True while they see and hear nothing.
+func is_unaware() -> bool:
+	return is_down() or state == State.CHATTING
+
+
 func hear(point: Vector3, radius: float) -> void:
-	if is_down() or Game.over or Net.loading or not _can_hear(point, radius):
+	if is_unaware() or Game.over or Net.loading or not _can_hear(point, radius):
 		return
 	if state != State.ALERT:
 		if point.distance_to(focus) > SEARCH_RADIUS:
@@ -156,6 +162,20 @@ func _can_hear(point: Vector3, radius: float) -> bool:
 	if not _raycast(global_position + EYE, point + EYE).is_empty():
 		radius *= 0.6
 	return _flat_distance(point) <= radius
+
+
+## Overridden: a guard is being drugged nearby. Called every tick while it lasts, so check
+## can_see() first.
+func witness_drugging(_player: Player) -> void:
+	pass
+
+
+## Skips the suspicion meter, for crimes that leave no doubt.
+func _raise_alarm(player: Player) -> void:
+	focus = player.global_position
+	suspicion = 1.0
+	_enter(State.ALERT)
+	_on_alerted(player)
 
 
 ## Overridden: act on confirmed contraband.
@@ -293,7 +313,7 @@ func _visible_suspect() -> Player:
 
 
 func can_see(player: Player) -> bool:
-	if is_down():
+	if is_unaware():
 		return false
 	if state == State.ALERT:
 		return _in_view(player, alert_sight_range, alert_sight_degrees)
@@ -338,7 +358,7 @@ func _stand_watch(delta: float) -> void:
 	if _flat_distance(_home) > 0.5:
 		_move_to(_home, patrol_speed, delta)
 		return
-	rotation.y = lerp_angle(rotation.y, _home_yaw, minf(1.0, 5.0 * delta))
+	_turn_to(_home_yaw, 5.0, delta)
 
 
 func _move_to(target: Vector3, speed: float, delta: float) -> void:
@@ -363,7 +383,18 @@ func _steer(direction: Vector3, _delta: float) -> Vector3:
 
 
 func _face(direction: Vector3, delta: float) -> void:
-	rotation.y = lerp_angle(rotation.y, atan2(-direction.x, -direction.z), minf(1.0, 7.0 * delta))
+	_turn_to(atan2(-direction.x, -direction.z), 7.0, delta)
+
+
+## Eases towards an angle, no faster than _max_turn_speed().
+func _turn_to(yaw: float, ease_rate: float, delta: float) -> void:
+	var limit := _max_turn_speed() * delta
+	rotation.y += clampf(angle_difference(rotation.y, yaw) * minf(1.0, ease_rate * delta), -limit, limit)
+
+
+## Overridden: in radians per second.
+func _max_turn_speed() -> float:
+	return INF
 
 
 func _flat_distance(point: Vector3) -> float:
@@ -385,7 +416,7 @@ func _update_visuals(speed: float) -> void:
 	$Visual.rotation.x = lerpf($Visual.rotation.x, PI / 2.0 if is_down() else 0.0, 0.2)
 	$Visual/Model.play("idle" if speed < 0.1 else "walk" if speed < 3.5 else "run")
 	var color: Color = [Color(1.0, 0.95, 0.7), Color(1.0, 0.85, 0.2), Color(1.0, 0.5, 0.1), Color(1.0, 0.1, 0.1),
-		Color.WHITE, Color.WHITE][state]
+		Color.WHITE, Color.WHITE, Color.WHITE][state]
 	color = color.lerp(Color(1.0, 0.1, 0.1), suspicion)
 	color.a = 0.3
 	_cone_material.albedo_color = color
@@ -399,7 +430,7 @@ func _update_visuals(speed: float) -> void:
 
 func _draw_cone() -> void:
 	var camera := get_viewport().get_camera_3d()
-	_cone.visible = camera != null and not is_down() and camera.global_position.distance_to(global_position) < CONE_DRAW_DISTANCE
+	_cone.visible = camera != null and not is_unaware() and camera.global_position.distance_to(global_position) < CONE_DRAW_DISTANCE
 	if not _cone.visible:
 		return
 	var view_range := alert_sight_range if state == State.ALERT else sight_range

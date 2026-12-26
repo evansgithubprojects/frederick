@@ -6,6 +6,11 @@ extends Watcher
 ## A guard remembers the outfit of everyone they chased (`known`) and treats it as suspect from
 ## then on. After losing someone they walk to the barracks to hang a wanted poster.
 ## A drugged guard forgets everything.
+##
+## Two things are crimes even for players who carry nothing: being in the barracks, and drugging
+## a guard while another one watches. Guards chase and arrest for both.
+##
+## Players who look innocent can keep a guard busy with small talk, see conversation.gd.
 
 enum Errand { NONE, BREAK, POSTER }
 
@@ -31,9 +36,15 @@ const BALL_NOTICE_DISTANCE := 10.0
 ## Room a guard leaves around metal balls.
 const BALL_CLEARANCE := 1.4
 const FALL_NOISE_RADIUS := 6.0
+## A conversation ends when the player gets this far away.
+const CHAT_DISTANCE := 5.0
+## After a conversation the guard wants no other for this long.
+const BORED_TIME := 20.0
 
 ## Guards on entrance duty never take a break together.
 @export var watches_entrance := false
+## How fast the guard turns with nothing urgent to do, in degrees per second.
+@export var patrol_turn_degrees := 90.0
 
 # Synced from the server.
 ## True while investigating a rat's report, so the minimap can show the area.
@@ -42,10 +53,14 @@ var reported := false
 var known: Array = []
 var talking := false
 var has_poster := false
+## True for a while after a conversation.
+var bored := false
 
 var _lost_time := 0.0
 ## The player being chased.
 var _target: Player
+## Set while raising the alarm about a player who drugged another guard.
+var _seen_drugging: Player
 var _errand := Errand.NONE
 var _errand_time := 0.0
 var _break_spot := Vector3.ZERO
@@ -57,12 +72,16 @@ var _drug_time := 0.0
 ## Seconds each patch of metal balls has been in view.
 var _ball_views := {}
 var _blocked_time := 0.0
+## The player this guard is talking to.
+var _talker: Player
+var _bored_time := 0.0
 
 
 func _process(_delta: float) -> void:
 	var player := Net.local_player()
 	$Ring.visible = player != null and not player.jailed and player.wanted_key() in known
 	$Bubble.text = "Zz" if state == State.DRUGGED else "Ow!" if state == State.PRONE \
+		else "Bla bla" if state == State.CHATTING \
 		else "WANTED\nposter" if has_poster and state == State.PATROL else ". . ." if talking else ""
 
 
@@ -72,11 +91,13 @@ func reset() -> void:
 	_ball_views.clear()
 	_end_errand()
 	super()
+	_bored_time = 0.0
+	bored = false
 
 
 ## Townsfolk call this when they report a smuggler.
 func receive_report(point: Vector3) -> void:
-	if state == State.ALERT or is_down():
+	if state == State.ALERT or is_unaware():
 		return
 	focus = point
 	suspicion = maxf(suspicion, INVESTIGATE_SUSPICION)
@@ -108,7 +129,11 @@ func forget(key: String) -> void:
 
 
 func _is_suspect(player: Player) -> bool:
-	return player.wanted_key() in known or super(player)
+	return player.wanted_key() in known or _is_trespassing(player) or super(player)
+
+
+func _is_trespassing(player: Player) -> bool:
+	return Barracks.find(get_tree()).contains(player.global_position)
 
 
 func _fill_time(suspect: Player) -> float:
@@ -118,8 +143,13 @@ func _fill_time(suspect: Player) -> float:
 # --- Chase ---
 
 func _think(delta: float) -> void:
+	_bored_time = maxf(0.0, _bored_time - delta)
+	bored = _bored_time > 0.0
 	if _attacker:
 		_be_drugged(delta)
+		return
+	if state == State.CHATTING:
+		_chat(delta)
 		return
 	if not is_down():
 		_watch_for_balls(delta)
@@ -127,6 +157,8 @@ func _think(delta: float) -> void:
 
 
 func _enter(new_state: State) -> void:
+	if state == State.CHATTING and new_state != State.CHATTING:
+		_stop_talking()
 	super(new_state)
 	reported = false
 	if new_state == State.PATROL:
@@ -143,9 +175,26 @@ func _on_alerted(suspect: Player) -> void:
 	_target = suspect
 	if _errand == Errand.BREAK:
 		_end_errand()
-	Game.tell(suspect, "A guard saw your contraband. Run!" if learn(suspect.wanted_key())
-		else "A guard recognised you. Run!")
+	var reason := "A guard recognised you."
+	if suspect == _seen_drugging:
+		reason = "A guard saw you drug another guard."
+	elif suspect.wanted_key() not in known:
+		reason = "A guard saw your contraband." if suspect.contraband_load() > 0 \
+			else "A guard caught you in the barracks."
+	_seen_drugging = null
+	learn(suspect.wanted_key())
+	Game.tell(suspect, reason + " Run!")
 	Watcher.make_noise(get_tree(), global_position, SHOUT_RADIUS)
+
+
+func witness_drugging(player: Player) -> void:
+	if _attacker or not can_see(player):
+		return
+	if state == State.ALERT:
+		learn(player.wanted_key())
+		return
+	_seen_drugging = player
+	_raise_alarm(player)
 
 
 func _alert_tick(suspect: Player, delta: float) -> void:
@@ -209,6 +258,25 @@ func _end_errand() -> void:
 	has_poster = false
 
 
+## True on patrol, on duty at a post and on a break. Hanging a poster is urgent.
+func _is_at_ease() -> bool:
+	return state == State.PATROL and _errand != Errand.POSTER
+
+
+func _max_turn_speed() -> float:
+	return deg_to_rad(patrol_turn_degrees) if _is_at_ease() else super()
+
+
+## Guards at ease turn slowly, so they slow down for corners instead of walking sideways.
+func _move_to(target: Vector3, speed: float, delta: float) -> void:
+	super(target, speed, delta)
+	if _is_at_ease():
+		var planar := Vector3(velocity.x, 0.0, velocity.z)
+		var facing := maxf(0.0, planar.normalized().dot(-global_basis.z))
+		velocity.x *= facing
+		velocity.z *= facing
+
+
 func _patrol(delta: float) -> void:
 	var barracks := Barracks.find(get_tree())
 	match _errand:
@@ -237,6 +305,69 @@ func has_clear_view(point: Vector3) -> bool:
 	return _raycast(global_position + EYE, point).is_empty()
 
 
+# --- Conversation ---
+
+func prompt(player: Player) -> String:
+	return "[E] Make conversation" if can_chat_with(player) else ""
+
+
+## Guards only talk to players they have no reason to arrest.
+func can_chat_with(player: Player) -> bool:
+	return state != State.ALERT and not is_unaware() and _attacker == null and not bored \
+		and not player.jailed and not _is_suspect(player)
+
+
+## Runs on the server.
+func interact(player: Player) -> void:
+	if not can_chat_with(player):
+		return
+	_enter(State.CHATTING)
+	_talker = player
+	_open_conversation.rpc_id(player.get_multiplayer_authority())
+
+
+func _chat(delta: float) -> void:
+	if not is_instance_valid(_talker) or _talker.jailed \
+			or _flat_distance(_talker.global_position) > CHAT_DISTANCE:
+		_enter(State.PATROL)
+		return
+	suspicion = maxf(0.0, suspicion - DRAIN_RATE * delta)
+	_face(_talker.global_position - global_position, delta)
+
+
+## Runs whenever the guard stops chatting, for any reason.
+func _stop_talking() -> void:
+	_bored_time = BORED_TIME
+	bored = true
+	if is_instance_valid(_talker) and not _talker.is_queued_for_deletion():
+		_close_conversation.rpc_id(_talker.get_multiplayer_authority())
+	_talker = null
+
+
+## The talking player calls this on the server when the conversation is over.
+@rpc("any_peer", "call_local", "reliable")
+func leave_conversation() -> void:
+	if multiplayer.is_server() and state == State.CHATTING and is_instance_valid(_talker) \
+			and multiplayer.get_remote_sender_id() == _talker.get_multiplayer_authority():
+		_enter(State.PATROL)
+
+
+@rpc("authority", "call_local", "reliable")
+func _open_conversation() -> void:
+	var player := Net.local_player()
+	if player == null or player.busy:
+		leave_conversation.rpc_id(1)
+		return
+	Conversation.find(get_tree()).open(player, self)
+
+
+@rpc("authority", "call_local", "reliable")
+func _close_conversation() -> void:
+	var conversation := Conversation.find(get_tree())
+	if conversation.guard == self:
+		conversation.close()
+
+
 # --- Drugged rag ---
 
 func is_behind(point: Vector3) -> bool:
@@ -252,6 +383,10 @@ func can_be_drugged_by(player: Player, extra := 0.0) -> bool:
 		and is_behind(player.global_position)
 
 
+func is_being_drugged() -> bool:
+	return _attacker != null
+
+
 ## Holds the guard still. The rag is only used up if the player sees it through.
 func start_drugging(player: Player, slot: int) -> void:
 	_attacker = player
@@ -264,6 +399,9 @@ func _be_drugged(delta: float) -> void:
 			or _flat_distance(_attacker.global_position) > DRUG_DISTANCE * 2.0:
 		_attacker = null
 		return
+	for watcher: Watcher in get_tree().get_nodes_in_group("watchers"):
+		if watcher != self:
+			watcher.witness_drugging(_attacker)
 	_drug_time += delta
 	if _drug_time < DRUG_TIME:
 		return

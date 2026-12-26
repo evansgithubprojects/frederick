@@ -2,6 +2,7 @@ class_name Barracks
 extends Node3D
 ## Where guards take breaks. Guards inside together talk, and tell each other which outfits
 ## they know. Guards who see the poster board learn every outfit on it.
+## Off limits for players: guards treat anyone they see inside as a criminal.
 ## Runs on the server only. Children named Spot are places to stand.
 
 ## Width and depth in metres.
@@ -60,7 +61,7 @@ func _physics_process(delta: float) -> void:
 		send_visitors(2 if randf() < PAIR_CHANCE else 1)
 
 	var inside := _guards().filter(func(guard):
-		return contains(guard.global_position) and not guard.is_down())
+		return contains(guard.global_position) and not guard.is_unaware())
 	for guard: Guard in inside:
 		if not board.posters.is_empty() and guard.has_clear_view(board.face_point()):
 			for key in board.posters:

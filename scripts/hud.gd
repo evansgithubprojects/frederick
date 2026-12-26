@@ -41,6 +41,8 @@ func _process(delta: float) -> void:
 	var aware := get_tree().get_nodes_in_group("guards").filter(func(guard): return player.wanted_key() in guard.known)
 	if not aware.is_empty():
 		_status.text += "\nWanted: %d guard%s this outfit" % [aware.size(), " knows" if aware.size() == 1 else "s know"]
+	if Barracks.find(get_tree()).contains(player.global_position):
+		_status.text += "\nOff limits! Guards arrest anyone they see in the barracks"
 	if player.takedown_time > 0.0:
 		_status.text += "\nHolding the rag..."
 	if Net.mode == Net.Mode.HOST:

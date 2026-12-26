@@ -1,7 +1,8 @@
 class_name CraftingBench
 extends Station
 ## Builds gear by hammering in three nails: click each one before its ring closes. Every nail
-## is smaller and quicker than the last. Quiet, unlike the cauldron: a miss only costs quality.
+## is smaller and quicker than the last. Clicking beside a nail only costs time. Quiet, unlike
+## the cauldron: a nail that is not hit in time only costs quality.
 ## To add gear, add a recipe with "station": "bench" to Game.RECIPES. Its "levels" say what
 ## good hits improve.
 
@@ -26,6 +27,8 @@ var nail := Vector2(0.5, 0.5)
 ## Negative during the pause before a nail appears.
 var _time := 0.0
 var _results: Array = []
+## Where the player clicked beside the current nail, in pixels.
+var _misses: Array[Vector2] = []
 var _columns: Array = []
 
 
@@ -52,6 +55,8 @@ func draw_bar(bar: Control) -> void:
 			bar.draw_line(at + Vector2(12, -12), at + Vector2(-12, 12), color, 4.0)
 	if _time < 0.0:
 		return
+	for miss in _misses:
+		bar.draw_circle(miss, 5.0, Color(0.16, 0.1, 0.06))
 	var center := _on_board(nail, bar.size)
 	var radius: float = NAIL_RADII[hit]
 	var left: float = 1.0 - _time / NAIL_TIMES[hit]
@@ -61,10 +66,15 @@ func draw_bar(bar: Control) -> void:
 		Color(1.0, 0.3, 0.2).lerp(Color(1.0, 0.95, 0.6), left), 3.0, true)
 
 
-## A click on the board. Clicking beside the nail counts as a miss.
+## A click on the board. After clicking beside the nail, the player can try again until the
+## ring closes.
 func click_bar(point: Vector2, board: Vector2) -> void:
-	if state == State.WORKING and _time >= 0.0:
-		_strike(point.distance_to(_on_board(nail, board)) <= NAIL_RADII[hit])
+	if state != State.WORKING or _time < 0.0:
+		return
+	if point.distance_to(_on_board(nail, board)) <= NAIL_RADII[hit]:
+		_strike(true)
+	else:
+		_misses.append(point)
 
 
 func _start_work() -> void:
@@ -97,6 +107,7 @@ func _strike(good: bool) -> void:
 
 func _place_nail() -> void:
 	_time = -GAP_TIME
+	_misses.clear()
 	nail = Vector2(_columns[hit] + randf_range(-COLUMN_JITTER, COLUMN_JITTER), randf())
 
 
